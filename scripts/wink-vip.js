@@ -48,16 +48,23 @@ if (!body) {
         obj.is_vip = true;
         obj.use_vip = true;
 
+        // Rebuild response headers safely: the body is now plain JSON, so stale
+        // framing/encoding headers from the original (possibly gzipped) response
+        // must be dropped or the client can fail with a network error.
         var out = { body: JSON.stringify(obj) };
         try {
           if (typeof $response !== "undefined" && $response && $response.headers) {
             var h = Object.assign({}, $response.headers);
+            Object.keys(h).forEach(function (k) {
+              var lk = k.toLowerCase();
+              if (lk === "content-length" || lk === "content-encoding" ||
+                  lk === "transfer-encoding" || lk === "connection" ||
+                  lk === "etag" || lk === "if-none-match") {
+                delete h[k];
+              }
+            });
             h["Cache-Control"] = "no-store, no-cache, must-revalidate";
             h["Pragma"] = "no-cache";
-            delete h["ETag"];
-            delete h["etag"];
-            delete h["If-None-Match"];
-            delete h["if-none-match"];
             out.headers = h;
           }
         } catch (e) {}

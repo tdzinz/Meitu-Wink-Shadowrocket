@@ -30,43 +30,41 @@ const vip = {
     "store": "apple"
 };
 
-if (!objc || typeof objc !== "object" || Array.isArray(objc)) {
-    $done({});
-} else if (objc.data) {
-    objc.data.vip_info = vip;
-    objc.data.is_vip = true;
-    objc.data.vip_type = "svip";
-    var out = { body: JSON.stringify(objc) };
+// Rebuild response headers safely: the body is now plain JSON, so stale
+// framing/encoding headers from the original (possibly gzipped) response
+// must be dropped or the client can fail with a network error.
+function makeOut(bodyStr) {
+    var out = { body: bodyStr };
     try {
       if (typeof $response !== "undefined" && $response && $response.headers) {
         var h = Object.assign({}, $response.headers);
+        Object.keys(h).forEach(function (k) {
+          var lk = k.toLowerCase();
+          if (lk === "content-length" || lk === "content-encoding" ||
+              lk === "transfer-encoding" || lk === "connection" ||
+              lk === "etag" || lk === "if-none-match") {
+            delete h[k];
+          }
+        });
         h["Cache-Control"] = "no-store, no-cache, must-revalidate";
         h["Pragma"] = "no-cache";
-        delete h["ETag"];
-        delete h["etag"];
-        delete h["If-None-Match"];
-        delete h["if-none-match"];
         out.headers = h;
       }
     } catch (e) {}
-    $done(out);
+    return out;
+}
+
+if (!objc || typeof objc !== "object" || Array.isArray(objc)) {
+    $done({});
+} else if (objc.data && typeof objc.data === "object") {
+    objc.data.vip_info = vip;
+    objc.data.is_vip = true;
+    objc.data.vip_type = "svip";
+    $done(makeOut(JSON.stringify(objc)));
 } else {
     objc.vip_info = vip;
     objc.is_vip = true;
     objc.vip_type = "svip";
-    var out = { body: JSON.stringify(objc) };
-    try {
-      if (typeof $response !== "undefined" && $response && $response.headers) {
-        var h = Object.assign({}, $response.headers);
-        h["Cache-Control"] = "no-store, no-cache, must-revalidate";
-        h["Pragma"] = "no-cache";
-        delete h["ETag"];
-        delete h["etag"];
-        delete h["If-None-Match"];
-        delete h["if-none-match"];
-        out.headers = h;
-      }
-    } catch (e) {}
-    $done(out);
+    $done(makeOut(JSON.stringify(objc)));
 }
 })();
