@@ -1,0 +1,14 @@
+# =========================================
+# Meitu VIP/SVIP - Shadowrocket
+# Bản viết lại sạch, tự host bởi tdzinz
+# Ngày cập nhật: 2026-12-18
+# Cảm hứng/định dạng API từ script cộng đồng của chxm, 小一
+# =========================================
+#!name=Meitu VIP
+#!desc=Mở khoá VIP/SVIP cho Meitu (Ảnh đẹp). Bật HTTPS Decryption, tin cậy CA và mở lại app.
+#!author=tdzinz
+#!date=2026-12-18
+[Script]
+Meitu VIP = type=http-response, pattern=^https?:\/\/(?:(?:h5|api)\.xiuxiu|api-sub|api\.posters)\.meitu\.com\/.+\/(?:vip|user|h\d|center|home), script-path=https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/scripts/meitu-vip.js, requires-body=true, max-size=-1, timeout=60
+[MITM]
+hostname = %APPEND% *.xiuxiu.meitu.com, api.posters.meitu.com, api-sub.meitu.com
