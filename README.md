@@ -1,16 +1,16 @@
 # Meitu VIP & Wink VIP cho Shadowrocket
 
-Bản **viết lại sạch** (clean reimplementation), tự host toàn bộ script trong repo này. Không tải script từ repo của tác giả gốc, không chứa mã obfuscate.
+Bản cập nhật theo **method 2026**, dùng cho các phiên bản app mới. Toàn bộ script nằm trong repo này.
 
 ## Module
 
-**Meitu (VIP/SVIP)**
+**Meitu (VIP/SVIP)** — bản 2026-05-09
 
 ```
 https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/MeituVIP.module
 ```
 
-**Wink (VIP)**
+**Wink (VIP)** — bản cập nhật 2026-07-21
 
 ```
 https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/WinkVIP.module
@@ -23,42 +23,39 @@ shadowrocket://install?module=https://raw.githubusercontent.com/tdzinz/Meitu-Win
 shadowrocket://install?module=https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/WinkVIP.module
 ```
 
+## Thay đổi so với bản cũ
+
+- **Meitu**: chuyển sang schema mới `vip_info` / `vip_type: "svip"` của bản 2026. Pattern chỉ còn `h5/api.xiuxiu.meitu.com`, không còn bắt `api-sub.meitu.com`.
+- **Wink**: chuyển sang schema `membership.gid`, `period_type`, `contract_status` của bản 2026; pattern mở rộng thành `api-sub.meitu.com/.*vip`.
+- Cả hai script mới thêm header `Cache-Control: no-store` để hạn chế app cache trạng thái Premium.
+- Vì Meitu không còn bắt `api-sub.meitu.com`, **Meitu và Wink có thể bật cùng lúc**, không còn xung đột endpoint như bản cũ.
+
+> Nếu đã cài module bản cũ, hãy xoá module cũ và thêm lại bằng link trên để nhận pattern mới.
+
 ## Cách dùng
 
-1. Thêm module bằng raw link ở trên và bật lên.
-2. Bật **HTTPS Decryption** và tin cậy CA của Shadowrocket (Cài đặt → Cài đặt chung → Giới thiệu → Cài đặt tin cậy chứng chỉ).
-3. Tắt hẳn app rồi mở lại. Nếu chưa có hiệu lực, thử đăng xuất/đăng nhập lại hoặc xoá cache/cài lại app.
-4. Đặt Global Routing về **Config**.
+1. Thêm module bằng link trên và bật lên.
+2. Bật **HTTPS Decryption**, tin cậy CA; đặt Global Routing = **Config**.
+3. Tắt hẳn app rồi mở lại. Nếu chưa ăn: đăng xuất/đăng nhập lại hoặc xoá app/cài lại để bỏ cache cũ.
 
 ## Cấu trúc
 
 ```
-MeituVIP.module          # module Meitu, trỏ vào scripts/meitu-vip.js
-WinkVIP.module           # module Wink, trỏ vào scripts/wink-vip.js
-scripts/meitu-vip.js     # xử lý các endpoint VIP/SVIP của Meitu
-scripts/wink-vip.js      # xử lý endpoint VIP của Wink
+MeituVIP.module          # pattern h5/api.xiuxiu.meitu.com
+WinkVIP.module           # pattern api-sub.meitu.com/.*vip
+scripts/meitu-vip.js     # schema vip_info (2026)
+scripts/wink-vip.js      # schema Wink 2026
 ```
-
-## Cảnh báo: đừng bật cả hai cùng lúc
-
-Cả hai app dùng chung `api-sub.meitu.com`, và module Meitu bắt cả endpoint:
-
-```
-https://api-sub.meitu.com/v2/user/vip_info_by_group.json
-```
-
-Trong khi đó module Wink cũng bắt đúng URL này. Nếu bật cả hai, script Meitu có thể ghi đè response bằng schema Meitu, làm Wink hiển thị sai hoặc lỗi. Cách an toàn: **bật module nào thì dùng app đó**, xong tắt đi rồi bật module kia. Nếu cần dùng cả hai app cùng lúc, cần một module gộp có logic phân biệt app (chưa có trong repo này).
 
 ## Ghi công
 
-- **Meitu**: schema/endpoint dựa trên script cộng đồng `MTXX.js` của `chxm, 小一` (repo gốc `Yu9191/Script` hiện không còn; bản tham khảo được mirror tại `BOBOLAOSHIV587/Rules`).
-- **Wink**: schema dựa trên script cộng đồng `WinkForeverVipCrack.js` của `Hausd0rff`, phát hành bởi `yqc007`.
-- **Viết lại sạch, đóng gói, bảo trì**: `tdzinz`.
-- Đây là bản viết lại độc lập về mã; không sao chép nguyên văn mã obfuscate của tác giả gốc. Vui lòng giữ dòng ghi công này khi chia sẻ.
+- **Meitu**: script `Module/js/meitu.js` (2026-05-09) của **Nguyễn Ngọc Anh Tú (z3rokaze / K4Z3X0R)**; phương pháp cũ do `chxm, 小一` phát triển.
+- **Wink**: script `Module/js/Wink.js` (cập nhật 2026-07-21) của **z3rokaze / K4Z3X0R**, dựa trên script gốc của **Hausd0rff** (2023), phát hành trước đây qua yqc007.
+- **Đóng gói / cập nhật module**: `tdzinz`.
+- Giữ dòng ghi công khi chia sẻ. Dùng cho mục đích cá nhân/học tập; tôn trọng điều khoản của Meitu/Wink và pháp luật.
 
-## Lưu ý kỹ thuật
+## Lưu ý
 
-- **Wink**: response dùng lại schema mà script cũ trả về (membership `Wink会员`, `sub_type: 2`, ...). Script gốc được viết cho Wink 1.3.81 (2023); nếu Wink đã đổi schema thì bản này cũng có thể không còn tác dụng.
-- **Meitu**: module xử lý các endpoint VIP/SVIP (`/vip/*`, `/user/*`, `/center/*`, `/home/home.json`, `user_rights*.json`). Chức năng "AI xoá ảnh" không được đưa vào vì script thứ hai (`mtxx2.js`) của bản cũ không còn và script `MTXX.js` hiện tại cũng không xử lý endpoint đó.
-- Đã kiểm tra bằng Node: kết quả xử lý của cả hai script mới trùng khớp với script cũ trên các endpoint/response mẫu. Chưa thể test trên app thật trong môi trường này.
-- Dùng cho mục đích cá nhân/học tập; không khuyến khích thương mại hoá; tuân thủ điều khoản của Meitu/Wink và pháp luật.
+- Chỉ mở khoá các tính năng mà response API quyết định; không đảm bảo AI xoá ảnh hay mọi tính năng phía server.
+- Nếu app đã cache trạng thái VIP, tắt module có thể vẫn còn VIP đến khi app refresh/đăng nhập lại/xoá app.
+- Script gốc có thể cần cập nhật khi app đổi version; đây là snapshot ngày 2026-12-18.

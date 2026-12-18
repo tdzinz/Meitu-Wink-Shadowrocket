@@ -1,14 +1,15 @@
 # =========================================
 # Wink VIP - Shadowrocket
-# Bản viết lại sạch, tự host bởi tdzinz
+# Bản cập nhật theo method 2026, tự host bởi tdzinz
 # Ngày cập nhật: 2026-12-18
-# Cảm hứng/định dạng API từ script cộng đồng của yqc007 / Hausd0rff
+# Script: Wink.js của K4Z3X0R/NguyenNgocAnhTu (updated 2026-07-21)
 # =========================================
 #!name=Wink VIP
-#!desc=Mở khoá VIP Wink. Bật HTTPS Decryption, tin cậy CA và mở lại app.
+#!desc=Mở khoá VIP Wink theo method 2026. Bật HTTPS Decryption, tin cậy CA và mở lại app.
 #!author=tdzinz
+#!version=2.0
 #!date=2026-12-18
 [Script]
-Wink VIP = type=http-response, pattern=^https?:\/\/api-sub\.meitu\.com\/v2\/user\/vip_info_by_group\.json(\?.*)?$, script-path=https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/scripts/wink-vip.js, requires-body=true, max-size=-1, timeout=60
+Wink VIP = type=http-response, pattern=^https?:\/\/api-sub\.meitu\.com\/.*vip, script-path=https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/scripts/wink-vip.js, requires-body=true, max-size=-1, timeout=60
 [MITM]
 hostname = %APPEND% api-sub.meitu.com
