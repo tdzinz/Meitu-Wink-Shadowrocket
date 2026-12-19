@@ -1,16 +1,16 @@
 // Repackaged by tdzinz for the Meitu-Wink-Shadowrocket module repo.
 // Based on method 2026 (K4Z3X0R/NguyenNgocAnhTu, 2026-05-09) + multi-endpoint
 // field map from chxm1023 / Wizardp007 / R-Store / Yu9191 / BOBOLAOSHIV587.
-// v2.6 (2026-12-19): fixed the Export/Save rewarded-ad gate. Meitu's
-// /v1/vip/prompt/query.json returns VipConfigBean.free_rights_detail entries
-// with free_type=4/5 (AdFreeOnSave). XXVipUtil.p1() checks those entries and
-// blocks Save until an ad is watched. v2.6 strips free_type 4/5 from every
-// VipConfigBean response (prompt/query, free_share, free_use, free_ad_video),
-// disables free-ad prefetch/refresh flags, neutralizes free_info/free_popup ad
-// counts, and makes vip_show.json a valid jr40 success with is_valid_user=1,
-// vip_type=101, vip_block_ad=1 so XXVipUtil.B0() is true as well.
-// api-sub.meitu.com stays out of MITM to avoid TrustKit pinning. Unknown
-// endpoints and unknown JSON still pass through untouched.
+// v2.7 (2026-12-19): removed api.posters.meitu.com from MITM/host allowlist.
+// On iOS it triggers TrustKit pinning and the "Dường như có vấn đề với kết
+// nối internet" error. Connectivity host set is now the v2.4-proven pair:
+// h5.xiuxiu.meitu.com + api.xiuxiu.meitu.com (api-sub is also excluded).
+// v2.6 Export ad-gate fix is kept: strip free_type 4/5 from VipConfigBean
+// free_rights_detail (prompt/query, free_share, free_use, free_ad_video),
+// disable free_ad_status/refresh_vip_status, neutralize free_info/free_popup,
+// and force vip_show.json success (ret/error_code=0, is_valid_user=1,
+// vip_type=101, vip_block_ad=1) so XXVipUtil.B0() is true.
+// Unknown endpoints and unknown JSON pass through untouched.
 // For personal/educational use.
 /*
  * @name: Meitu XiuXiu Premium Unlock
@@ -308,16 +308,16 @@ try {
     var url = ($request && $request.url) || "";
     if (!url) { pass(); return; }
 
-    // Only touch the hosts that this module MITMs. api-sub.meitu.com is
-    // intentionally excluded because of TrustKit pinning.
+    // Only touch the hosts that this module MITMs. api-sub.meitu.com and
+    // api.posters.meitu.com are intentionally excluded because of TrustKit
+    // pinning on iOS (they cause "Dường như có vấn đề với kết nối internet").
     var cleanUrl = url.split("#")[0].split("?")[0];
     var afterScheme = cleanUrl.split("://")[1] || "";
     var slashIdx = afterScheme.indexOf("/");
     var host = (slashIdx === -1 ? afterScheme : afterScheme.slice(0, slashIdx)).toLowerCase();
     var path = (slashIdx === -1 ? "/" : afterScheme.slice(slashIdx)).toLowerCase();
     var hostOk = host === "h5.xiuxiu.meitu.com" ||
-                 host === "api.xiuxiu.meitu.com" ||
-                 host === "api.posters.meitu.com";
+                 host === "api.xiuxiu.meitu.com";
     if (!hostOk) { pass(); return; }
 
     var kind = classify(path);

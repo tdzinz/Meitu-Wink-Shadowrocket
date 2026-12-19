@@ -2,14 +2,14 @@
 # Meitu VIP/SVIP - Shadowrocket
 # Bản cập nhật theo method 2026, tự host bởi tdzinz
 # Ngày cập nhật: 2026-12-19
-# Script: meitu-vip.js v2.6 (2026-12-19): fix Export ad-gate (free_type 4/5) + VIP map, expiry giả lập 2030
+# Script: meitu-vip.js v2.7 (2026-12-19): bỏ api.posters khỏi MITM để hết lỗi kết nối; giữ fix Export ad-gate + VIP map, expiry giả lập 2030
 # =========================================
 #!name=Meitu VIP
 #!desc=Mở khoá VIP/SVIP Meitu (Ảnh đẹp), giả lập hạn dùng đến 31/12/2030. Bật HTTPS Decryption, tin cậy CA và mở lại app.
 #!author=tdzinz
-#!version=2.6
+#!version=2.7
 #!date=2026-12-19
 [Script]
-Meitu VIP = type=http-response, pattern=^https?:\/\/((h5|api)\.xiuxiu|api\.posters)\.meitu\.com\/(?!v\d\/(feed|search|channel|home)\/)(v\d\/|center\/|matting\/|subscribe\/), script-path=https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/scripts/meitu-vip.js?v=2.6, requires-body=true, max-size=-1, timeout=60
+Meitu VIP = type=http-response, pattern=^https?:\/\/((h5|api)\.xiuxiu)\.meitu\.com\/(?!v\d\/(feed|search|channel|home)\/)(v\d\/|center\/|subscribe\/), script-path=https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/scripts/meitu-vip.js?v=2.7, requires-body=true, max-size=-1, timeout=60
 [MITM]
-hostname = %APPEND% h5.xiuxiu.meitu.com, api.xiuxiu.meitu.com, api.posters.meitu.com
+hostname = %APPEND% h5.xiuxiu.meitu.com, api.xiuxiu.meitu.com
