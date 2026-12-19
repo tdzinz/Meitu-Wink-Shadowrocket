@@ -1,12 +1,11 @@
 // Repackaged by tdzinz for the Meitu-Wink-Shadowrocket module repo.
 // Based on method 2026 (K4Z3X0R/NguyenNgocAnhTu, 2026-05-09) + multi-endpoint
 // field map from chxm1023 / Wizardp007 / R-Store / Yu9191 / BOBOLAOSHIV587.
-// v2.4 (2026-12-19): Meitu-only hosts (h5/api.xiuxiu.meitu.com). Removed
-// api-sub.meitu.com, api.posters.meitu.com and AI hosts from MITM because
-// Meitu/Wink use TrustKit pinning on api-sub; MITM there makes the app show
-// "no internet". Unknown endpoints and unknown JSON now pass through. VIP
-// fields are merged into the existing data object instead of replacing it, so
-// materials/prices/rights/navigation lists survive.
+// v2.5 (2026-12-19): re-added api.posters.meitu.com (rights/consume endpoints
+// used when saving) while keeping api-sub.meitu.com out of MITM to avoid
+// TrustKit pinning. Added pass-through-safe handlers for modern quota/VIP
+// endpoints on the intercepted hosts. Unknown endpoints and unknown JSON pass
+// through untouched; VIP fields are merged into existing data objects.
 // For personal/educational use.
 /*
  * @name: Meitu XiuXiu Premium Unlock
@@ -19,6 +18,7 @@
 
 (function () {
 var VIP_END = 1924991999;              // seconds, 2030-12-31 23:59:59 UTC
+var VIP_END_MS = 1924991999000;        // milliseconds (numeric)
 var VIP_END_STR = "1924991999000";     // milliseconds as string (as APIs expect)
 var VIP_END_DATE = "2030-12-31";
 var VIP_ICON = "https://xximg1.meitudata.com/6948531747980333892.png";
@@ -146,6 +146,32 @@ function applyCommonVip(data) {
     return true;
 }
 
+function applyGenericVip(data) {
+    if (!isObj(data)) return false;
+    data.is_vip = true;
+    data.is_svip = true;
+    data.use_vip = true;
+    data.vip_status = 1;
+    data.is_expire = 0;
+    data.expire_days = 9999;
+    data.have_valid_contract = true;
+    data.in_trial_period = false;
+    data.in_grace_period = false;
+    data.limit_type = 0;
+    data.vip_type = (typeof data.vip_type === "string") ? "svip" : 101;
+    // Keep the time format the endpoint already uses: string ms vs numeric.
+    ["valid_time", "invalid_time", "in_valid_time", "expire_time",
+     "vip_end_time", "expiry", "trial_period_invalid_time",
+     "current_order_invalid_time"].forEach(function (k) {
+        if (!(k in data)) return;
+        if (typeof data[k] === "string") data[k] = VIP_END_STR;
+        else if (typeof data[k] === "number") {
+            data[k] = (data[k] > 100000000000) ? VIP_END_MS : VIP_END;
+        }
+    });
+    return true;
+}
+
 function ensureVipInfo(data, factory) {
     if (!isObj(data.vip_info)) data.vip_info = factory();
     else merge(data.vip_info, factory());
@@ -161,9 +187,64 @@ function addRight(data, right) {
     if (!exists) data.rights_info.push(right);
 }
 
+function ensureData(objc) {
+    if (!isObj(objc.data)) objc.data = {};
+    return objc.data;
+}
+
+function cleanupSuccessCodes(objc) {
+    if (typeof objc.code === "number" && objc.code !== 0) objc.code = 0;
+    if (typeof objc.success === "boolean") objc.success = true;
+    if (typeof objc.message === "string" && /fail|error/i.test(objc.message)) objc.message = "success";
+}
+
+function classify(path) {
+    if (path.indexOf("/users/show_current.json") !== -1) return "show_current";
+    if (path.indexOf("/vip/prompt/query.json") !== -1) return "prompt";
+    if (path.indexOf("/vip/vip_show.json") !== -1) return "vip_show";
+    if (path.indexOf("/vip/new_sub_detail.json") !== -1 ||
+        path.indexOf("/vip/sub_detail.json") !== -1) return "sub_detail";
+    if (path.indexOf("/vip/vip_navigation.json") !== -1) return "nav";
+    if (path.indexOf("/center/user_info") !== -1) return "center_info";
+    if (path.indexOf("/user/info_by_entrance") !== -1) return "entrance";
+    if (path.indexOf("/center/user_rights_consume") !== -1) return "rights_consume";
+    if (path.indexOf("/center/user_rights") !== -1) return "rights";
+    if (path.indexOf("/user/vip_info_by_group") !== -1) return "group";
+    if (path.indexOf("/user/show.json") !== -1) return "user_show";
+    if (path.indexOf("/function/user/consume") !== -1 ||
+        path.indexOf("/virtual/account/record/consume") !== -1) return "function_consume";
+    if (path.indexOf("/function/user/check") !== -1 ||
+        path.indexOf("/function/strategy/free") !== -1 ||
+        path.indexOf("/entrance/products_by_function") !== -1) return "free_quota";
+    if (path.indexOf("/transaction/permission_check") !== -1) return "permission";
+    if (path.indexOf("/user/vip_info") !== -1 ||
+        path.indexOf("/user/login_vip_check") !== -1 ||
+        path.indexOf("/user/login_limit_check") !== -1) return "generic_vip";
+    if (path.indexOf("/user/rights_package") !== -1) return "rights_package";
+    if (path.indexOf("/subscribe/") !== -1) return "subscribe_limit";
+    return "";
+}
+
 try {
-    var rawBody = ($response && $response.body) || "";
     var url = ($request && $request.url) || "";
+    if (!url) { pass(); return; }
+
+    // Only touch the hosts that this module MITMs. api-sub.meitu.com is
+    // intentionally excluded because of TrustKit pinning.
+    var cleanUrl = url.split("#")[0].split("?")[0];
+    var afterScheme = cleanUrl.split("://")[1] || "";
+    var slashIdx = afterScheme.indexOf("/");
+    var host = (slashIdx === -1 ? afterScheme : afterScheme.slice(0, slashIdx)).toLowerCase();
+    var path = (slashIdx === -1 ? "/" : afterScheme.slice(slashIdx)).toLowerCase();
+    var hostOk = host === "h5.xiuxiu.meitu.com" ||
+                 host === "api.xiuxiu.meitu.com" ||
+                 host === "api.posters.meitu.com";
+    if (!hostOk) { pass(); return; }
+
+    var kind = classify(path);
+    if (!kind) { pass(); return; }
+
+    var rawBody = ($response && $response.body) || "";
     if (typeof rawBody !== "string" || !rawBody) { pass(); return; }
     rawBody = rawBody.replace(/^\uFEFF/, "");
 
@@ -171,22 +252,9 @@ try {
     try { objc = JSON.parse(rawBody); } catch (e) { pass(); return; }
     if (!isObj(objc)) { pass(); return; }
 
-    // Only touch the hosts that this module MITMs. api-sub.meitu.com and the
-    // AI/poster hosts are intentionally excluded (pinning / unrelated app).
-    var cleanUrl = url.split("#")[0].split("?")[0];
-    var afterScheme = cleanUrl.split("://")[1] || "";
-    var slashIdx = afterScheme.indexOf("/");
-    var host = (slashIdx === -1 ? afterScheme : afterScheme.slice(0, slashIdx)).toLowerCase();
-    var path = slashIdx === -1 ? "/" : afterScheme.slice(slashIdx).toLowerCase();
-    var hostOk = host === "h5.xiuxiu.meitu.com" || host === "api.xiuxiu.meitu.com";
-    if (!hostOk) { pass(); return; }
-
-    function hasPath(s) { return path.indexOf(s) !== -1; }
-
-    var data = isObj(objc.data) ? objc.data : null;
     var changed = false;
 
-    if (hasPath("/users/show_current.json")) {
+    if (kind === "show_current") {
         var user = objc.response && objc.response.user;
         if (isObj(user)) {
             if (!isObj(user.vip)) user.vip = {};
@@ -202,26 +270,28 @@ try {
             }
             changed = true;
         }
-    } else if (hasPath("/vip/prompt/query.json")) {
-        if (isObj(data)) {
-            if (!data.home_btn_prompt) data.home_btn_prompt = "\u7acb\u5373\u7eed\u8d39";
-            data.if_transfer = 0;
-            if (!data.pay_interval) data.pay_interval = 3000;
-            if (!data.home_prompt) data.home_prompt = "SVIP\u6709\u6548\u671f\u81f3" + VIP_END_DATE;
-            if (!data.svip_bubble_text) data.svip_bubble_text = "\u7c89\u94bbSVIP\u6709\u6548\u671f\u81f3" + VIP_END_DATE;
-            if (!data.request_time) data.request_time = 1666666666666;
+    } else if (kind === "prompt") {
+        if (isObj(objc.data)) {
+            var pdata = objc.data;
+            if (!pdata.home_btn_prompt) pdata.home_btn_prompt = "\u7acb\u5373\u7eed\u8d39";
+            pdata.if_transfer = 0;
+            if (!pdata.pay_interval) pdata.pay_interval = 3000;
+            if (!pdata.home_prompt) pdata.home_prompt = "SVIP\u6709\u6548\u671f\u81f3" + VIP_END_DATE;
+            if (!pdata.svip_bubble_text) pdata.svip_bubble_text = "\u7c89\u94bbSVIP\u6709\u6548\u671f\u81f3" + VIP_END_DATE;
+            if (!pdata.request_time) pdata.request_time = 1666666666666;
             changed = true;
         }
-    } else if (hasPath("/vip/vip_show.json")) {
-        if (isObj(data)) {
-            merge(data, makeVipShow());
-            applyCommonVip(data);
+    } else if (kind === "vip_show") {
+        if (isObj(objc.data)) {
+            merge(objc.data, makeVipShow());
+            applyCommonVip(objc.data);
             changed = true;
         }
-    } else if (hasPath("/vip/new_sub_detail.json") || hasPath("/vip/sub_detail.json")) {
-        if (isObj(data)) {
-            if (!isObj(data.vip_sign_info)) data.vip_sign_info = {};
-            merge(data.vip_sign_info, {
+    } else if (kind === "sub_detail") {
+        if (isObj(objc.data)) {
+            var sdata = objc.data;
+            if (!isObj(sdata.vip_sign_info)) sdata.vip_sign_info = {};
+            merge(sdata.vip_sign_info, {
                 "sub_type": 3,
                 "renew_status": 1,
                 "show_auto_renew": 0,
@@ -231,87 +301,196 @@ try {
                 "pay_channel": "Apple",
                 "do_pop_up": false
             });
-            data.vip_power_num = 999999;
-            data.new_power_num = 999999;
-            data.welfare_center_num = 999999;
-            data.exchange_vip = 0;
-            data.platform = 2;
-            data.renew = 0;
-            data.is_new_vipsub = 0;
-            data.s = 1;
-            data.expire_days = 9999;
-            data.sub_type = 3;
-            data.old_vip_type = 4;
-            data.valid_time = VIP_END;
-            data.invalid_time = VIP_END;
-            data.in_valid_time = VIP_END;
-            data.is_expire = 0;
-            if (!data.rights_page_vip_btn_title) data.rights_page_vip_btn_title = "\u5df2\u5f00\u901a";
-            if (!data.rights_page_svip_btn_title) data.rights_page_svip_btn_title = "\u5df2\u5f00\u901a";
-            if (!isObj(data.hbp_vip)) data.hbp_vip = {};
-            merge(data.hbp_vip, { "sub_type": 3, "valid_time": VIP_END, "renew": 0, "expire_days": 9999, "is_expire": 0, "in_valid_time": VIP_END, "s": 0 });
-            if (!isObj(data.xx_vip)) data.xx_vip = {};
-            merge(data.xx_vip, { "sub_type": 3, "valid_time": VIP_END, "renew": 0, "expire_days": 9999, "is_expire": 0, "in_valid_time": VIP_END, "s": 0 });
-            data.sub_biz_type = 1;
-            data.vip_type = 101;
-            applyCommonVip(data);
+            sdata.vip_power_num = 999999;
+            sdata.new_power_num = 999999;
+            sdata.welfare_center_num = 999999;
+            sdata.exchange_vip = 0;
+            sdata.platform = 2;
+            sdata.renew = 0;
+            sdata.is_new_vipsub = 0;
+            sdata.s = 1;
+            sdata.expire_days = 9999;
+            sdata.sub_type = 3;
+            sdata.old_vip_type = 4;
+            sdata.valid_time = VIP_END;
+            sdata.invalid_time = VIP_END;
+            sdata.in_valid_time = VIP_END;
+            sdata.is_expire = 0;
+            if (!sdata.rights_page_vip_btn_title) sdata.rights_page_vip_btn_title = "\u5df2\u5f00\u901a";
+            if (!sdata.rights_page_svip_btn_title) sdata.rights_page_svip_btn_title = "\u5df2\u5f00\u901a";
+            if (!isObj(sdata.hbp_vip)) sdata.hbp_vip = {};
+            merge(sdata.hbp_vip, { "sub_type": 3, "valid_time": VIP_END, "renew": 0, "expire_days": 9999, "is_expire": 0, "in_valid_time": VIP_END, "s": 0 });
+            if (!isObj(sdata.xx_vip)) sdata.xx_vip = {};
+            merge(sdata.xx_vip, { "sub_type": 3, "valid_time": VIP_END, "renew": 0, "expire_days": 9999, "is_expire": 0, "in_valid_time": VIP_END, "s": 0 });
+            sdata.sub_biz_type = 1;
+            sdata.vip_type = 101;
+            applyCommonVip(sdata);
             changed = true;
         }
-    } else if (hasPath("/vip/vip_navigation.json")) {
-        if (isObj(data)) {
-            data.vip_type = 101;
-            data.display_vip_time = 1;
-            data.display_vip_type = 2;
-            if (!isObj(data.hbp_vip)) data.hbp_vip = {};
-            merge(data.hbp_vip, makeVipNav());
-            if (!isObj(data.xx_vip)) data.xx_vip = {};
-            merge(data.xx_vip, makeVipNav());
-            applyCommonVip(data);
+    } else if (kind === "nav") {
+        if (isObj(objc.data)) {
+            var ndata = objc.data;
+            ndata.vip_type = 101;
+            ndata.display_vip_time = 1;
+            ndata.display_vip_type = 2;
+            if (!isObj(ndata.hbp_vip)) ndata.hbp_vip = {};
+            merge(ndata.hbp_vip, makeVipNav());
+            if (!isObj(ndata.xx_vip)) ndata.xx_vip = {};
+            merge(ndata.xx_vip, makeVipNav());
+            applyCommonVip(ndata);
             changed = true;
         }
-    } else if (hasPath("/center/user_info.json")) {
-        if (isObj(data)) {
-            data.vip_end_time = VIP_END;
-            data.invalid_time = VIP_END;
-            data.valid_time = VIP_END;
-            ensureVipInfo(data, makeVip);
-            data.is_vip = true;
-            applyCommonVip(data);
+    } else if (kind === "center_info") {
+        if (isObj(objc.data)) {
+            var cdata = objc.data;
+            cdata.vip_end_time = VIP_END;
+            cdata.invalid_time = VIP_END;
+            cdata.valid_time = VIP_END;
+            ensureVipInfo(cdata, makeVip);
+            cdata.is_vip = true;
+            applyCommonVip(cdata);
             changed = true;
         }
-    } else if (hasPath("/user/info_by_entrance")) {
-        if (isObj(data)) {
-            ensureVipInfo(data, makeVipInfo);
-            data.account_type = 1;
-            if (!data.account_id) data.account_id = "6666666666";
-            addRight(data, {
+    } else if (kind === "entrance") {
+        if (isObj(objc.data)) {
+            var edata = objc.data;
+            ensureVipInfo(edata, makeVipInfo);
+            edata.account_type = 1;
+            if (!edata.account_id) edata.account_id = "6666666666";
+            addRight(edata, {
                 "show_tips": "\u5269\u4f59 9999999 \u6b21",
                 "commodity_unit": "2",
                 "link_words": "9999999 \u6b21",
                 "commodity_id": "shejishi.cutout",
                 "commodity_count": 9999999
             });
-            applyCommonVip(data);
+            applyCommonVip(edata);
             changed = true;
         }
-    } else if (hasPath("/user/show.json")) {
-        if (isObj(data)) {
-            data.vip_type = 101;
-            if (!data.vip_icon) data.vip_icon = VIP_ICON;
-            data.is_vip = true;
-            ensureVipInfo(data, makeVip);
-            applyCommonVip(data);
+    } else if (kind === "user_show") {
+        if (isObj(objc.data)) {
+            var udata = objc.data;
+            udata.vip_type = 101;
+            if (!udata.vip_icon) udata.vip_icon = VIP_ICON;
+            udata.is_vip = true;
+            ensureVipInfo(udata, makeVip);
+            applyCommonVip(udata);
             changed = true;
         }
-    } else if (hasPath("/center/user_rights_consume.json")) {
-        if (isObj(data)) {
-            data.consume_result = true;
+    } else if (kind === "rights_consume") {
+        var rcdata = ensureData(objc);
+        rcdata.consume_result = true;
+        rcdata.consume_status = 1;
+        rcdata.status = 1;
+        cleanupSuccessCodes(objc);
+        changed = true;
+    } else if (kind === "rights") {
+        var rdata = ensureData(objc);
+        if (!isObj(rdata.cutout)) rdata.cutout = {};
+        rdata.cutout.num_left = 9999999;
+        changed = true;
+    } else if (kind === "group") {
+        if (!isObj(objc.data)) {
+            objc.data = makeVipInfo();
+            applyGenericVip(objc.data);
             changed = true;
+        } else {
+            var gdata = objc.data;
+            var membership = gdata.membership;
+            var isWink = isObj(membership) && (
+                String(membership.gid || "") === "1230010086" ||
+                (typeof membership.display_name === "string" && membership.display_name.indexOf("Wink") !== -1)
+            );
+            if (!isWink) {
+                merge(gdata, makeVipInfo());
+                applyGenericVip(gdata);
+                changed = true;
+            }
         }
-    } else if (hasPath("/center/user_rights.json")) {
-        if (isObj(data)) {
-            if (!isObj(data.cutout)) data.cutout = {};
-            data.cutout.num_left = 9999999;
+    } else if (kind === "function_consume") {
+        var fcdata = ensureData(objc);
+        fcdata.consume_status = 1;
+        fcdata.consume_result = true;
+        fcdata.status = 1;
+        cleanupSuccessCodes(objc);
+        changed = true;
+    } else if (kind === "free_quota") {
+        var fqdata = ensureData(objc);
+        fqdata.is_free = true;
+        fqdata.free_count = 9999;
+        fqdata.free_num = 9999;
+        fqdata.total_num = 9999;
+        fqdata.left_num = 9999;
+        fqdata.limit_flag = 0;
+        fqdata.limit_type = 0;
+        fqdata.use_num = 0;
+        fqdata.can_share = 1;
+        fqdata.preview_flag = 0;
+        cleanupSuccessCodes(objc);
+        changed = true;
+    } else if (kind === "permission") {
+        var pmdata = ensureData(objc);
+        pmdata.has_permission = true;
+        pmdata.allowed = true;
+        pmdata.can_use = true;
+        pmdata.permission = true;
+        pmdata.is_free = true;
+        applyGenericVip(pmdata);
+        cleanupSuccessCodes(objc);
+        changed = true;
+    } else if (kind === "generic_vip") {
+        var gvdata = ensureData(objc);
+        applyGenericVip(gvdata);
+        cleanupSuccessCodes(objc);
+        changed = true;
+    } else if (kind === "rights_package") {
+        var rpdata = ensureData(objc);
+        if (!isObj(rpdata.rights_package)) rpdata.rights_package = {};
+        merge(rpdata.rights_package, {
+            "in_use": 1,
+            "photo_free_total": 9999,
+            "photo_free_used": 0,
+            "photo_free_left": 9999,
+            "duration_free_total": 999999,
+            "duration_free_used": 0,
+            "duration_free_left": 999999,
+            "valid_days": 9999,
+            "remaining_days": 9999
+        });
+        changed = true;
+    } else if (kind === "subscribe_limit") {
+        if (isObj(objc.response)) {
+            var sresp = objc.response;
+            if (Array.isArray(sresp.items)) {
+                sresp.items.forEach(function (it) {
+                    if (!isObj(it)) return;
+                    it.limit_flag = 0;
+                    it.total_num = 9999;
+                    it.free_num = 9999;
+                    it.limit_type = 0;
+                    it.use_num = 0;
+                    it.can_share = 1;
+                    it.preview_flag = 0;
+                });
+            } else {
+                sresp.limit_flag = 0;
+                sresp.total_num = 9999;
+                sresp.free_num = 9999;
+                sresp.limit_type = 0;
+                sresp.use_num = 0;
+                sresp.can_share = 1;
+                sresp.preview_flag = 0;
+            }
+            if (isObj(objc.meta)) objc.meta.code = 0;
+            changed = true;
+        } else if (isObj(objc.data)) {
+            objc.data.limit_flag = 0;
+            objc.data.total_num = 9999;
+            objc.data.free_num = 9999;
+            objc.data.limit_type = 0;
+            objc.data.use_num = 0;
+            objc.data.can_share = 1;
+            objc.data.preview_flag = 0;
             changed = true;
         }
     }
