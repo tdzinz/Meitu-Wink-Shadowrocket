@@ -1,11 +1,16 @@
 // Repackaged by tdzinz for the Meitu-Wink-Shadowrocket module repo.
 // Based on method 2026 (K4Z3X0R/NguyenNgocAnhTu, 2026-05-09) + multi-endpoint
 // field map from chxm1023 / Wizardp007 / R-Store / Yu9191 / BOBOLAOSHIV587.
-// v2.5 (2026-12-19): re-added api.posters.meitu.com (rights/consume endpoints
-// used when saving) while keeping api-sub.meitu.com out of MITM to avoid
-// TrustKit pinning. Added pass-through-safe handlers for modern quota/VIP
-// endpoints on the intercepted hosts. Unknown endpoints and unknown JSON pass
-// through untouched; VIP fields are merged into existing data objects.
+// v2.6 (2026-12-19): fixed the Export/Save rewarded-ad gate. Meitu's
+// /v1/vip/prompt/query.json returns VipConfigBean.free_rights_detail entries
+// with free_type=4/5 (AdFreeOnSave). XXVipUtil.p1() checks those entries and
+// blocks Save until an ad is watched. v2.6 strips free_type 4/5 from every
+// VipConfigBean response (prompt/query, free_share, free_use, free_ad_video),
+// disables free-ad prefetch/refresh flags, neutralizes free_info/free_popup ad
+// counts, and makes vip_show.json a valid jr40 success with is_valid_user=1,
+// vip_type=101, vip_block_ad=1 so XXVipUtil.B0() is true as well.
+// api-sub.meitu.com stays out of MITM to avoid TrustKit pinning. Unknown
+// endpoints and unknown JSON still pass through untouched.
 // For personal/educational use.
 /*
  * @name: Meitu XiuXiu Premium Unlock
@@ -108,6 +113,7 @@ function makeVipShow() {
         "sub_name": "SVIP",
         "renew": 2,
         "is_valid_user": 1,
+        "vip_block_ad": 1,
         "sub_biz_type": 1,
         "is_expire": 0
     };
@@ -198,9 +204,82 @@ function cleanupSuccessCodes(objc) {
     if (typeof objc.message === "string" && /fail|error/i.test(objc.message)) objc.message = "success";
 }
 
+function markVipSuccess(objc) {
+    if (!isObj(objc)) return;
+    // com.meitu.vip.resp.base.XXJsonResp: jr40.a() accepts ret/error_code
+    // 0 or 9876543210 and rejects any other value.
+    objc.ret = 0;
+    objc.error_code = 0;
+    if ("error" in objc) objc.error = "";
+    if ("msg" in objc) objc.msg = "";
+    if (isObj(objc.meta)) {
+        if (typeof objc.meta.code === "number" && objc.meta.code !== 0) objc.meta.code = 0;
+        if (typeof objc.meta.message === "string" && /fail|error/i.test(objc.meta.message)) objc.meta.message = "success";
+    }
+    cleanupSuccessCodes(objc);
+}
+
+function stripAdGateRights(map) {
+    if (!isObj(map)) return {};
+    Object.keys(map).forEach(function (key) {
+        var bean = map[key];
+        if (!isObj(bean)) return;
+        var freeType = Number(bean.free_type);
+        if (freeType === 4 || freeType === 5) delete map[key];
+    });
+    return map;
+}
+
+function sanitizeVipConfigData(data) {
+    if (!isObj(data)) data = {};
+    // FreeRightsBean.free_type: 4 = rewarded-ad gate on Save/Export,
+    // 5 = new ad-free type. Keep all other free-rights entries untouched.
+    data.free_rights_detail = stripAdGateRights(data.free_rights_detail);
+    // VipConfigBean.needPrefetchRewardAd()/needRefreshVipStatus() read these.
+    data.free_ad_status = 0;
+    data.refresh_vip_status = 0;
+    if ("need_popup_function_ids" in data) data.need_popup_function_ids = [];
+    return data;
+}
+
+function sanitizeFreeInfoData(data) {
+    if (!isObj(data)) data = {};
+    if (!isObj(data.function_info)) {
+        data.function_info = {};
+    } else {
+        Object.keys(data.function_info).forEach(function (key) {
+            var info = data.function_info[key];
+            if (!isObj(info)) return;
+            if ("left_ad_count" in info) info.left_ad_count = 0;
+            if ("limit_free_count" in info) info.limit_free_count = 0;
+            if ("function_count" in info) info.function_count = 0;
+            if ("right_count" in info) info.right_count = 0;
+            if ("show_popup" in info) info.show_popup = false;
+        });
+    }
+    return data;
+}
+
+function sanitizeFreePopData(data) {
+    if (!isObj(data)) data = {};
+    if (Array.isArray(data.free_info)) {
+        data.free_info = data.free_info.filter(function (item) {
+            if (!isObj(item)) return true;
+            var freeType = Number(item.free_type);
+            return freeType !== 4 && freeType !== 5;
+        });
+    }
+    return data;
+}
+
 function classify(path) {
     if (path.indexOf("/users/show_current.json") !== -1) return "show_current";
     if (path.indexOf("/vip/prompt/query.json") !== -1) return "prompt";
+    if (path.indexOf("/vip/prompt/free_share.json") !== -1 ||
+        path.indexOf("/vip/prompt/free_use.json") !== -1 ||
+        path.indexOf("/vip/prompt/free_ad_video.json") !== -1) return "vip_config";
+    if (path.indexOf("/vip/rights/free_info.json") !== -1) return "free_info";
+    if (path.indexOf("/vip/func_free_use_popup.json") !== -1) return "free_popup";
     if (path.indexOf("/vip/vip_show.json") !== -1) return "vip_show";
     if (path.indexOf("/vip/new_sub_detail.json") !== -1 ||
         path.indexOf("/vip/sub_detail.json") !== -1) return "sub_detail";
@@ -271,22 +350,36 @@ try {
             changed = true;
         }
     } else if (kind === "prompt") {
-        if (isObj(objc.data)) {
-            var pdata = objc.data;
-            if (!pdata.home_btn_prompt) pdata.home_btn_prompt = "\u7acb\u5373\u7eed\u8d39";
-            pdata.if_transfer = 0;
-            if (!pdata.pay_interval) pdata.pay_interval = 3000;
-            if (!pdata.home_prompt) pdata.home_prompt = "SVIP\u6709\u6548\u671f\u81f3" + VIP_END_DATE;
-            if (!pdata.svip_bubble_text) pdata.svip_bubble_text = "\u7c89\u94bbSVIP\u6709\u6548\u671f\u81f3" + VIP_END_DATE;
-            if (!pdata.request_time) pdata.request_time = 1666666666666;
-            changed = true;
-        }
+        var pdata = sanitizeVipConfigData(objc.data);
+        objc.data = pdata;
+        if (!pdata.home_btn_prompt) pdata.home_btn_prompt = "\u7acb\u5373\u7eed\u8d39";
+        pdata.if_transfer = 0;
+        if (!pdata.pay_interval) pdata.pay_interval = 3000;
+        if (!pdata.home_prompt) pdata.home_prompt = "SVIP\u6709\u6548\u671f\u81f3" + VIP_END_DATE;
+        if (!pdata.svip_bubble_text) pdata.svip_bubble_text = "\u7c89\u94bbSVIP\u6709\u6548\u671f\u81f3" + VIP_END_DATE;
+        if (!pdata.request_time) pdata.request_time = 1666666666666;
+        markVipSuccess(objc);
+        changed = true;
+    } else if (kind === "vip_config") {
+        objc.data = sanitizeVipConfigData(objc.data);
+        markVipSuccess(objc);
+        changed = true;
+    } else if (kind === "free_info") {
+        objc.data = sanitizeFreeInfoData(objc.data);
+        markVipSuccess(objc);
+        changed = true;
+    } else if (kind === "free_popup") {
+        objc.data = sanitizeFreePopData(objc.data);
+        markVipSuccess(objc);
+        changed = true;
     } else if (kind === "vip_show") {
-        if (isObj(objc.data)) {
-            merge(objc.data, makeVipShow());
-            applyCommonVip(objc.data);
-            changed = true;
-        }
+        if (!isObj(objc.data)) objc.data = {};
+        merge(objc.data, makeVipShow());
+        objc.data.vip_block_ad = 1;
+        objc.data.is_valid_user = 1;
+        applyCommonVip(objc.data);
+        markVipSuccess(objc);
+        changed = true;
     } else if (kind === "sub_detail") {
         if (isObj(objc.data)) {
             var sdata = objc.data;
