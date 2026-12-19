@@ -4,7 +4,7 @@ Bản cập nhật theo **method 2026**, dùng cho các phiên bản app mới. 
 
 ## Module
 
-**Meitu (VIP/SVIP)** — v2.7, cập nhật 2026-12-19
+**Meitu (VIP/SVIP)** — v2.8, cập nhật 2026-12-19
 
 ```
 https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/MeituVIP.module
@@ -25,6 +25,7 @@ shadowrocket://install?module=https://raw.githubusercontent.com/tdzinz/Meitu-Win
 
 ## Thay đổi so với bản cũ
 
+- **v2.8 (2026-12-19)**: **quay về nền v2.4 đã ổn định kết nối trên iOS**, chỉ giữ đúng phần sửa cổng quảng cáo Xuất/Lưu tối thiểu. Lý do: các script cộng đồng Trung Quốc (chxm1023/Rewrite, zirawell/R-Store, BOBOLAOSHIV587, K4Z3X0R) chỉ **merge field VIP vào JSON hiện có**, không ép `ret/error_code`, không tự tạo `data` khi response thiếu, không sửa envelope lỗi. Các thay đổi "mạnh tay" của v2.6/v2.7 (ép success, tạo data, sửa `meta.code`, thêm handler free_info/free_popup/free_* và mở rộng pattern) đã bị gỡ bỏ vì có thể là nguyên nhân gây lỗi *"Dường như có vấn đề với kết nối internet"*. v2.8 chỉ còn: (1) `/v1/vip/prompt/query.json`: xoá các entry `free_rights_detail` có `free_type` 4/5 (`AdFreeOnSave`), giữ nguyên mọi field khác; (2) `/v1/vip/vip_show.json`: thêm `vip_block_ad: 1` (vẫn merge `is_valid_user: 1`, `vip_type: 101` như v2.4); (3) giữ nguyên pattern + MITM của v2.4 (`h5.xiuxiu.meitu.com, api.xiuxiu.meitu.com`), không đụng `api.posters.meitu.com`/`api-sub.meitu.com`. Hạn VIP vẫn **31/12/2030** (`1924991999`).
 - **v2.7 (2026-12-19)**: **bỏ hẳn `api.posters.meitu.com` khỏi MITM, pattern và host allowlist của script** để sửa lỗi *"Dường như có vấn đề với kết nối internet. Vui lòng thử lại"* trên iOS (host này bị TrustKit pinning, giống `api-sub.meitu.com`). Từ v2.7 chỉ còn MITM đúng 2 host đã ổn định ở v2.4: `h5.xiuxiu.meitu.com, api.xiuxiu.meitu.com`; mọi request tới `api.posters.meitu.com` được để app đi thẳng ra server, script không đụng tới. Toàn bộ fix cổng quảng cáo Lưu/Xuất của v2.6 trên `h5/api.xiuxiu.meitu.com` vẫn giữ nguyên. Hạn VIP vẫn **31/12/2030** (`1924991999`).
 - **v2.6 (2026-12-19)**: **sửa cổng quảng cáo khi Lưu/Xuất (AdFreeOnSave)**. Nguyên nhân: app đọc `VipConfigBean.free_rights_detail` từ `/v1/vip/prompt/query.json` và chặn Lưu/Xuất nếu có phần tử `free_type = 4` hoặc `5` (`XXVipUtil.p1()` → mở dialog xem quảng cáo). Script nay: (1) với mọi response trả `VipConfigBean` (`/vip/prompt/query.json`, `/prompt/free_share.json`, `/prompt/free_use.json`, `/prompt/free_ad_video.json`) sẽ xoá các mục `free_rights_detail` có `free_type` 4/5, giữ nguyên các free-rights khác và field lạ, đồng thời tắt `free_ad_status`/`refresh_vip_status` và xoá `need_popup_function_ids`; (2) `/vip/vip_show.json` luôn trả envelope thành công (`ret=0`, `error_code=0`, kể cả khi response gốc lỗi/thiếu `data`) với `is_valid_user=1`, `vip_type=101`, `vip_block_ad=1` để `XXVipUtil.B0()` trả `true`; (3) làm vô hiệu số lượt quảng cáo ở `/vip/rights/free_info.json` và lọc `free_type` 4/5 ở `/vip/func_free_use_popup.json`. Vẫn **không** MITM `api-sub.meitu.com`, vẫn giữ hạn VIP **31/12/2030** (`1924991999`).
 - **v2.5 (2026-12-19)**: **thêm lại `api.posters.meitu.com` vào MITM + pattern** (vẫn **không** MITM `api-sub.meitu.com` để tránh TrustKit pinning). Lý do: khi bấm **Lưu**, app gọi các API quyền/tiêu quyền trên host posters (`/center/user_rights.json`, `/center/user_rights_consume.json`) — v2.4 bỏ host này nên response thật trả `consume_result: false` và app bắt đăng ký hoặc xoá hiệu ứng. Script xử lý thêm consume/rights kể cả khi `data` thiếu hoặc không phải object, xoá `code`/`success`/`message` lỗi; bổ sung handler cho các endpoint VIP/quota kiểu mới (`/v2/user/vip_info*`, `/v2/transaction/permission_check`, `/v2/function/user/check|consume`, `/v2/function/strategy/free`, `/v2/entrance/products_by_function`, `/subscribe/*`, `/user/rights_package`) và vẫn pass-through mọi endpoint lạ. Pattern mở rộng cho `h5/api.xiuxiu.meitu.com` + `api.posters.meitu.com` (bỏ qua feed/search/channel/home). Vẫn giả lập hạn VIP **31/12/2030** (`1924991999`).
@@ -37,7 +38,7 @@ shadowrocket://install?module=https://raw.githubusercontent.com/tdzinz/Meitu-Win
 - Cả hai script mới thêm header `Cache-Control: no-store` để hạn chế app cache trạng thái Premium.
 - Từ v2.4 Meitu **không còn bắt `api-sub.meitu.com`** nên không đụng tới Wink; nếu dùng Wink, bật module Wink riêng (`WinkVIP.module`) và tắt module Wink của nguồn khác để tránh trùng script/MITM.
 
-> Nếu đã cài module bản cũ, hãy xoá module cũ và thêm lại bằng link trên để nhận pattern/MITM mới (script có `?v=2.7` để tránh cache).
+> Nếu đã cài module bản cũ, hãy xoá module cũ và thêm lại bằng link trên để nhận pattern/MITM mới (script có `?v=2.8` để tránh cache).
 
 ## Cách dùng
 
@@ -70,28 +71,28 @@ Từ **v2.7**, `api.posters.meitu.com` đã bị bỏ khỏi MITM vì gây lỗi
 
 ## Nếu bấm Lưu/Xuất vẫn hiện quảng cáo "xem video để lưu / tiếp tục"
 
-Từ **v2.6**, script đã xử lý trực tiếp cổng chặn quảng cáo khi Lưu/Xuất:
+Từ **v2.8**, script chỉ sửa tối thiểu cổng chặn quảng cáo khi Lưu/Xuất trên nền v2.4:
 
-- `/v1/vip/prompt/query.json` (và `/vip/prompt/free_share.json`, `/prompt/free_use.json`, `/prompt/free_ad_video.json`): xoá các mục `free_rights_detail` có `free_type` 4/5 (`AdFreeOnSave`), tắt `free_ad_status`/`refresh_vip_status`, xoá `need_popup_function_ids`.
-- `/v1/vip/vip_show.json`: trả `ret=0`, `error_code=0`, `is_valid_user=1`, `vip_type=101`, `vip_block_ad=1` để app coi là VIP và bỏ qua kiểm tra quảng cáo.
-- `/v1/vip/rights/free_info.json` và `/v1/vip/func_free_use_popup.json`: đưa số lượt xem quảng cáo về 0 và lọc bỏ `free_type` 4/5.
+- `/v1/vip/prompt/query.json`: xoá các mục `free_rights_detail` có `free_type` 4/5 (`AdFreeOnSave`), giữ nguyên các field khác và không sửa envelope.
+- `/v1/vip/vip_show.json`: thêm `vip_block_ad: 1` (vẫn merge `is_valid_user: 1`, `vip_type: 101`).
+- Không ép `ret/error_code`, không tự tạo `data` khi response rỗng/lỗi, không đụng `free_info`/`free_popup`/`prompt/free_*`.
 
 Nếu vẫn còn quảng cáo:
 
-1. **Xoá module Meitu cũ**, thêm lại bằng raw link mới; kiểm tra script trên URL có `?v=2.6` (không phải `?v=2.5`).
-2. Tắt hẳn app → mở lại → thử Lưu/Xuất lại. Nếu trước đó đã từng xem quảng cáo, có thể app còn cache trạng thái cũ; thử đăng xuất/đăng nhập lại hoặc xoá app cài lại.
+1. **Xoá module Meitu cũ**, thêm lại bằng raw link mới; kiểm tra script trên URL có `?v=2.8`.
+2. Tắt hẳn app → mở lại → thử Lưu/Xuất lại.
 3. Bật **Shadowrocket → Data → Log**, thực hiện xuất/lưu đúng lúc bị chặn rồi gửi các dòng `meitu.com` (host, path, status, response JSON). Cần log để xác định endpoint iOS có khác bản Android 12.26.3 hay không.
-4. Nếu vẫn báo *"Dường như không có kết nối internet"*: gửi log ngay. Từ v2.7 `api.posters.meitu.com` đã bị bỏ khỏi MITM, nên nếu còn lỗi hãy kiểm tra module cũ còn sót host này hay không và gửi log các request `meitu.com` lúc lỗi.
+4. Nếu vẫn báo *"Dường như không có kết nối internet"*: thử tạm tắt script Meitu (giữ MITM) để kiểm tra pinning; sau đó gửi log các request `meitu.com` lúc lỗi.
 
 ## Nếu VIP vẫn báo "Dường như không có kết nối internet..."
 
-Lỗi này thường do **TrustKit pinning** trên `api-sub.meitu.com` hoặc `api.posters.meitu.com`: nếu các host đó nằm trong MITM, app từ chối cert của Shadowrocket và báo không có mạng. Từ v2.7 Meitu chỉ MITM đúng `h5.xiuxiu.meitu.com, api.xiuxiu.meitu.com`, nên hãy thử theo thứ tự:
+Lỗi này có thể do **TrustKit pinning** trên host bị MITM, hoặc do script sửa response quá tay khiến app parse lỗi. Từ v2.8 Meitu chỉ MITM đúng `h5.xiuxiu.meitu.com, api.xiuxiu.meitu.com` và quay lại cách merge tối thiểu của v2.4, nên hãy thử theo thứ tự:
 
-1. **Xoá module Meitu cũ** (kể cả bản v2.3–v2.6), thêm lại bằng raw link mới. Kiểm tra `[MITM]` chỉ còn `h5.xiuxiu.meitu.com, api.xiuxiu.meitu.com`; nếu còn `api-sub.meitu.com` hoặc `api.posters.meitu.com` trong module Meitu thì bạn đang dùng bản cũ.
-2. Tắt hẳn app → mở lại; nếu vẫn lỗi, đăng xuất/đăng nhập lại tài khoản Meitu hoặc xoá app cài lại để bỏ cache trạng thái VIP cũ.
-3. Tạm tắt module Wink / module Meitu khác nếu đang bật, rồi thử lại (module Wink riêng vẫn có thể bật sau khi Meitu đã vào được).
-4. Bật **Shadowrocket → Data → Log**, thực hiện đúng thao tác bị lỗi rồi xem các dòng liên quan tới `meitu.com`: host/path nào trả về lỗi, response JSON ra sao. Gửi lại các dòng đó (không cần gửi dữ liệu tài khoản) để bổ sung đúng endpoint còn thiếu.
-5. Nếu vẫn lỗi, thử tạm **tắt script Meitu** (chỉ giữ MITM) để xem lỗi còn không. Nếu còn, gửi log để phân biệt pinning/server với lỗi script.
+1. **Xoá module Meitu cũ** (kể cả bản v2.3–v2.7), thêm lại bằng raw link mới. Kiểm tra `[MITM]` chỉ còn `h5.xiuxiu.meitu.com, api.xiuxiu.meitu.com`; script trên URL phải có `?v=2.8`.
+2. Tắt hẳn app → mở lại; nếu vẫn lỗi, đăng xuất/đăng nhập lại tài khoản Meitu hoặc xoá app cài lại để bỏ cache trạng thái cũ.
+3. Tạm tắt module Wink / module Meitu khác nếu đang bật, rồi thử lại.
+4. Bật **Shadowrocket → Data → Log**, thực hiện đúng thao tác bị lỗi rồi xem các dòng liên quan tới `meitu.com`: host/path nào trả về lỗi, response JSON ra sao. Gửi lại các dòng đó (không cần gửi dữ liệu tài khoản) để xác định chính xác nguyên nhân.
+5. Nếu vẫn lỗi, thử tạm **tắt script Meitu** (chỉ giữ MITM) để xem lỗi còn không. Nếu còn → pinning/server; nếu hết → lỗi script, gửi log để sửa đúng endpoint.
 
 ## Ghi công
 
@@ -104,4 +105,4 @@ Lỗi này thường do **TrustKit pinning** trên `api-sub.meitu.com` hoặc `a
 
 - Chỉ mở khoá các tính năng mà response API quyết định; **không đảm bảo** các tính năng kiểm tra/tiêu credit phía server (ví dụ một số tính năng AI xoá ảnh, xuất chất lượng cao). Nhiều người dùng báo các tính năng AI của Meitu vẫn bị server từ chối dù đã có script (xem issue #378 của top.hookvip.pro).
 - Nếu app đã cache trạng thái VIP, tắt module có thể vẫn còn VIP đến khi app refresh/đăng nhập lại/xoá app.
-- Script có thể cần cập nhật khi app đổi version; đây là bản cập nhật ngày 2026-12-19 (v2.7), hạn VIP giả lập 31/12/2030.
+- Script có thể cần cập nhật khi app đổi version; đây là bản cập nhật ngày 2026-12-19 (v2.8), hạn VIP giả lập 31/12/2030.
