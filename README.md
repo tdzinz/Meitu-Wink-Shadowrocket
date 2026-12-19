@@ -84,6 +84,20 @@ Nếu vẫn còn quảng cáo:
 3. Bật **Shadowrocket → Data → Log**, thực hiện xuất/lưu đúng lúc bị chặn rồi gửi các dòng `meitu.com` (host, path, status, response JSON). Cần log để xác định endpoint iOS có khác bản Android 12.26.3 hay không.
 4. Nếu vẫn báo *"Dường như không có kết nối internet"*: thử tạm tắt script Meitu (giữ MITM) để kiểm tra pinning; sau đó gửi log các request `meitu.com` lúc lỗi.
 
+## Chẩn đoán nhanh lỗi "Dường như có vấn đề với kết nối internet"
+
+Nếu bấm vào tính năng VIP vẫn báo lỗi kết nối, hãy xoá module Meitu hiện tại rồi thử lần lượt 2 module chẩn đoán (mỗi lần chỉ bật 1 module Meitu):
+
+1. **Bản v2.4 gốc** (không có fix Export):
+   `https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/MeituVIP-v24.module`
+   - Nếu bản này **chạy được** → lỗi nằm ở một trong hai thay đổi nhỏ của v2.8 (`strip free_type 4/5` hoặc `vip_block_ad`).
+   - Nếu bản này **vẫn lỗi** → không phải do thay đổi v2.8 (có thể app đã cập nhật, pinning, hoặc lỗi mạng/account).
+2. **Chỉ MITM, không chạy script**:
+   `https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/MeituVIP-mitm-only.module`
+   - Nếu chỉ MITM đã gây lỗi → host `h5/api.xiuxiu.meitu.com` bị pinning hoặc app tự chặn MITM.
+   - Nếu chỉ MITM không lỗi → lỗi nằm ở script.
+3. Nếu **tắt hẳn module Meitu** mà tính năng VIP vẫn báo lỗi kết nối → lỗi không nằm ở module (app/network/account); thử tắt Shadowrocket hoàn toàn để kiểm tra.
+
 ## Nếu VIP vẫn báo "Dường như không có kết nối internet..."
 
 Lỗi này có thể do **TrustKit pinning** trên host bị MITM, hoặc do script sửa response quá tay khiến app parse lỗi. Từ v2.8 Meitu chỉ MITM đúng `h5.xiuxiu.meitu.com, api.xiuxiu.meitu.com` và quay lại cách merge tối thiểu của v2.4, nên hãy thử theo thứ tự:

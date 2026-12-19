@@ -1,0 +1,14 @@
+# =========================================
+# Meitu VIP/SVIP v2.4 - ban chan doan (khong co fix Export)
+# Dung de kiem tra loi ket noi khi bam tinh nang VIP.
+# Neu ban nay VAN loi -> khong phai do thay doi v2.6/v2.8.
+# =========================================
+#!name=Meitu VIP v2.4 (test)
+#!desc=Ban v2.4 goc da tung chay on dinh tren iOS. Dung de kiem tra loi ket noi.
+#!author=tdzinz
+#!version=2.4
+#!date=2026-12-19
+[Script]
+Meitu VIP v24 = type=http-response, pattern=^https?:\/\/(h5|api)\.xiuxiu\.meitu\.com\/v\d\/(h\d\/vip|vip|user|users|center)\/, script-path=https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/scripts/meitu-v24.js, requires-body=true, max-size=-1, timeout=60
+[MITM]
+hostname = %APPEND% h5.xiuxiu.meitu.com, api.xiuxiu.meitu.com

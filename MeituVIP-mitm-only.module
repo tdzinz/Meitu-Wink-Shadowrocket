@@ -1,0 +1,13 @@
+# =========================================
+# Meitu - MITM only (khong chay script)
+# Dung de kiem tra TrustKit pinning / loi ket noi.
+# Neu module nay VAN lam app bao loi ket noi -> host bi pinning hoac loi mang/app.
+# Neu module nay KHONG loi -> loi nam o script.
+# =========================================
+#!name=Meitu MITM Only (test)
+#!desc=Chi bat MITM, khong chay script. Dung de kiem tra pinning/loi ket noi.
+#!author=tdzinz
+#!version=test
+#!date=2026-12-19
+[MITM]
+hostname = %APPEND% h5.xiuxiu.meitu.com, api.xiuxiu.meitu.com
