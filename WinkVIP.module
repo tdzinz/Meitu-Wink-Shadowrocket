@@ -1,15 +1,19 @@
-# =========================================
-# Wink VIP - Shadowrocket
-# Bản cập nhật theo method 2026, tự host bởi tdzinz
-# Ngày cập nhật: 2026-12-18
-# Script: Wink.js của K4Z3X0R/NguyenNgocAnhTu (updated 2026-07-21)
-# =========================================
-#!name=Wink VIP
-#!desc=Mở khoá VIP Wink theo method 2026. Bật HTTPS Decryption, tin cậy CA và mở lại app.
+# =========================================================
+# Wink VIP cho Shadowrocket - v3.0 (2026-12-22)
+# Script: https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/scripts/wink-vip.js?v=3.0-2036
+# Cách làm: giữ schema VipInfoData thật, ghi đè field VIP đúng kiểu số/boolean,
+#           hạn 2036-01-01 (2082758400000 ms). Chỉ MITM api-sub.meitu.com.
+# Cần: HTTPS Decryption bật + đã tin cậy CA, Global Routing = Config.
+# Sau khi bật module: tắt hẳn Wink (vuốt lên) rồi mở lại.
+# =========================================================
+#!name=Wink VIP 2036
+#!desc=Mở khoá VIP Wink trên máy (hạn 2036). Chỉ giải mã api-sub.meitu.com. Cần HTTPS Decryption + tin cậy CA, rồi tắt hẳn Wink và mở lại.
 #!author=tdzinz
-#!version=2.1
-#!date=2026-12-19
+#!version=3.0
+#!date=2026-12-22
+
 [Script]
-Wink VIP = type=http-response, pattern=^https?:\/\/api-sub\.meitu\.com\/.*vip, script-path=https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/scripts/wink-vip.js?v=2.1, requires-body=true, max-size=-1, timeout=60
+Wink VIP = type=http-response, pattern=^https?:\/\/api-sub\.meitu\.com\/.*vip, requires-body=true, max-size=-1, timeout=60, script-path=https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/scripts/wink-vip.js?v=3.0-2036
+
 [MITM]
 hostname = %APPEND% api-sub.meitu.com

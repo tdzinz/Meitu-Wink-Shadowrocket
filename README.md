@@ -10,7 +10,7 @@ Bản cập nhật theo **method 2026**, dùng cho các phiên bản app mới. 
 https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/MeituVIP.module
 ```
 
-**Wink (VIP)** — bản cập nhật 2026-07-21
+**Wink (VIP)** — v3.0, cập nhật 2026-12-22 (hạn hiển thị **2036**)
 
 ```
 https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/WinkVIP.module
@@ -25,6 +25,7 @@ shadowrocket://install?module=https://raw.githubusercontent.com/tdzinz/Meitu-Win
 
 ## Thay đổi so với bản cũ
 
+- **Wink v3.0 (2026-12-22)**: viết lại `scripts/wink-vip.js` theo đúng schema `VipInfoData` của Wink 3.x (đối chiếu APK 3.22.5): `invalid_time`, `valid_time`, `current_order_invalid_time`, `active_order_id`, `membership.id`, `membership.level`... đều gửi dạng **số** (bản K4Z3X0R gửi chuỗi, Gson Android tự ép kiểu nhưng decoder iOS dễ fail → vẫn hiện gói trả phí). Giữ nguyên `data` gốc, chỉ ghi đè field quyền lợi; **không** ghi đè `login_vip_check` (schema token khác); bỏ header framing cũ. Hạn mặc định **2036-01-01** (`2082758400000` ms, đổi thành `4070908800000` nếu muốn 2099). Thêm `WinkVIP-probe.module` + `scripts/wink-probe.js` để chẩn đoán xem module có bắt được `vip_info` hay không. Bản remote là bản chính; `WinkVIP-inline.module` chỉ là dự phòng base64.
 - **v2.8 (2026-12-19)**: **quay về nền v2.4 đã ổn định kết nối trên iOS**, chỉ giữ đúng phần sửa cổng quảng cáo Xuất/Lưu tối thiểu. Lý do: các script cộng đồng Trung Quốc (chxm1023/Rewrite, zirawell/R-Store, BOBOLAOSHIV587, K4Z3X0R) chỉ **merge field VIP vào JSON hiện có**, không ép `ret/error_code`, không tự tạo `data` khi response thiếu, không sửa envelope lỗi. Các thay đổi "mạnh tay" của v2.6/v2.7 (ép success, tạo data, sửa `meta.code`, thêm handler free_info/free_popup/free_* và mở rộng pattern) đã bị gỡ bỏ vì có thể là nguyên nhân gây lỗi *"Dường như có vấn đề với kết nối internet"*. v2.8 chỉ còn: (1) `/v1/vip/prompt/query.json`: xoá các entry `free_rights_detail` có `free_type` 4/5 (`AdFreeOnSave`), giữ nguyên mọi field khác; (2) `/v1/vip/vip_show.json`: thêm `vip_block_ad: 1` (vẫn merge `is_valid_user: 1`, `vip_type: 101` như v2.4); (3) giữ nguyên pattern + MITM của v2.4 (`h5.xiuxiu.meitu.com, api.xiuxiu.meitu.com`), không đụng `api.posters.meitu.com`/`api-sub.meitu.com`. Hạn VIP vẫn **31/12/2030** (`1924991999`).
 - **v2.7 (2026-12-19)**: **bỏ hẳn `api.posters.meitu.com` khỏi MITM, pattern và host allowlist của script** để sửa lỗi *"Dường như có vấn đề với kết nối internet. Vui lòng thử lại"* trên iOS (host này bị TrustKit pinning, giống `api-sub.meitu.com`). Từ v2.7 chỉ còn MITM đúng 2 host đã ổn định ở v2.4: `h5.xiuxiu.meitu.com, api.xiuxiu.meitu.com`; mọi request tới `api.posters.meitu.com` được để app đi thẳng ra server, script không đụng tới. Toàn bộ fix cổng quảng cáo Lưu/Xuất của v2.6 trên `h5/api.xiuxiu.meitu.com` vẫn giữ nguyên. Hạn VIP vẫn **31/12/2030** (`1924991999`).
 - **v2.6 (2026-12-19)**: **sửa cổng quảng cáo khi Lưu/Xuất (AdFreeOnSave)**. Nguyên nhân: app đọc `VipConfigBean.free_rights_detail` từ `/v1/vip/prompt/query.json` và chặn Lưu/Xuất nếu có phần tử `free_type = 4` hoặc `5` (`XXVipUtil.p1()` → mở dialog xem quảng cáo). Script nay: (1) với mọi response trả `VipConfigBean` (`/vip/prompt/query.json`, `/prompt/free_share.json`, `/prompt/free_use.json`, `/prompt/free_ad_video.json`) sẽ xoá các mục `free_rights_detail` có `free_type` 4/5, giữ nguyên các free-rights khác và field lạ, đồng thời tắt `free_ad_status`/`refresh_vip_status` và xoá `need_popup_function_ids`; (2) `/vip/vip_show.json` luôn trả envelope thành công (`ret=0`, `error_code=0`, kể cả khi response gốc lỗi/thiếu `data`) với `is_valid_user=1`, `vip_type=101`, `vip_block_ad=1` để `XXVipUtil.B0()` trả `true`; (3) làm vô hiệu số lượt quảng cáo ở `/vip/rights/free_info.json` và lọc `free_type` 4/5 ở `/vip/func_free_use_popup.json`. Vẫn **không** MITM `api-sub.meitu.com`, vẫn giữ hạn VIP **31/12/2030** (`1924991999`).
@@ -38,7 +39,7 @@ shadowrocket://install?module=https://raw.githubusercontent.com/tdzinz/Meitu-Win
 - Cả hai script mới thêm header `Cache-Control: no-store` để hạn chế app cache trạng thái Premium.
 - Từ v2.4 Meitu **không còn bắt `api-sub.meitu.com`** nên không đụng tới Wink; nếu dùng Wink, bật module Wink riêng (`WinkVIP.module`) và tắt module Wink của nguồn khác để tránh trùng script/MITM.
 
-> Nếu đã cài module bản cũ, hãy xoá module cũ và thêm lại bằng link trên để nhận pattern/MITM mới (script có `?v=2.8` để tránh cache).
+> Nếu đã cài module bản cũ, hãy xoá module cũ và thêm lại bằng link trên để nhận pattern/MITM mới (Meitu `?v=2.8`, Wink `?v=3.0-2036` để tránh cache).
 
 ## Cách dùng
 
@@ -51,10 +52,21 @@ shadowrocket://install?module=https://raw.githubusercontent.com/tdzinz/Meitu-Win
 
 ```
 MeituVIP.module          # pattern (h5|api).xiuxiu.meitu.com, bỏ qua feed/search/channel/home
-WinkVIP.module           # pattern api-sub.meitu.com/.*vip
+WinkVIP.module           # pattern api-sub.meitu.com/.*vip, script remote (bản chính)
+WinkVIP-inline.module    # cùng script nhưng nhúng base64 (dự phòng)
+WinkVIP-probe.module     # chẩn đoán: báo URL + body api-sub, không sửa gì
 scripts/meitu-vip.js     # VIP + rights/consume + quota + chặn quảng cáo Lưu/Xuất, pass-through JSON lạ
-scripts/wink-vip.js      # schema Wink 2026
+scripts/wink-vip.js      # VipInfoData đúng kiểu số, hạn 2036, giữ field gốc
+scripts/wink-probe.js    # script chẩn đoán
 ```
+
+## Wink v3.0 — vì sao bản cũ vẫn hiện gói trả phí
+
+1. **Sai kiểu dữ liệu**: bản K4Z3X0R cũ gửi `invalid_time`, `active_order_id`, `membership.id`... dưới dạng chuỗi. Android dùng Gson nên tự ép kiểu; iOS giải mã JSON khắt khe hơn nên có thể bỏ cả response → app vẫn nghĩ chưa mua. v3.0 gửi đúng số/boolean và giữ nguyên các field gốc (`account_id`, `membership`...).
+2. **Không ghi đè endpoint sai schema**: `login_vip_check.json` dùng model token `vwc`, không phải `VipInfoData`; bản cũ thay `data` của cả endpoint này bằng object VIP. v3.0 bỏ qua endpoint đó.
+3. **Module inline `data:text/javascript;base64,...`**: nhiều bản Shadowrocket không chạy `script-path` dạng `data:`. Bản chính dùng URL raw GitHub. Nếu nghi ngờ, thử `WinkVIP-probe.module`: mở Wink → vào trang VIP, nếu không có thông báo nào thì module/MITM chưa bắt được request.
+
+Sau khi cài: xoá module Wink cũ → thêm `WinkVIP.module` → bật HTTPS Decryption + tin cậy CA → **tắt hẳn Wink rồi mở lại** → vào 我的 → 会员中心. Nếu vẫn hiện gói trả phí, bật thêm `WinkVIP-probe.module` (tắt module kia đi) để xem có thông báo `vip_info.json` không.
 
 ## Nếu chọn được hiệu ứng nhưng bấm Lưu bị bắt đăng ký / xoá hiệu ứng
 
@@ -111,7 +123,7 @@ Lỗi này có thể do **TrustKit pinning** trên host bị MITM, hoặc do scr
 ## Ghi công
 
 - **Meitu**: script `Module/js/meitu.js` (2026-05-09) của **Nguyễn Ngọc Anh Tú (z3rokaze / K4Z3X0R)**; phương pháp cũ do `chxm, 小一` phát triển; field map endpoint tham khảo từ `chxm1023/Rewrite`, `zirawell/R-Store`, `Yu9191`/`BOBOLAOSHIV587/Rules`.
-- **Wink**: script `Module/js/Wink.js` (cập nhật 2026-07-21) của **z3rokaze / K4Z3X0R**, dựa trên script gốc của **Hausd0rff** (2023), phát hành trước đây qua yqc007.
+- **Wink**: script `Module/js/Wink.js` (cập nhật 2026-07-21) của **z3rokaze / K4Z3X0R**, dựa trên script gốc của **Hausd0rff** (2023), phát hành trước đây qua yqc007; v3.0 sửa kiểu dữ liệu theo schema `VipInfoData` của APK Wink 3.22.5 và thêm script chẩn đoán.
 - **Đóng gói / cập nhật module**: `tdzinz`.
 - Giữ dòng ghi công khi chia sẻ. Dùng cho mục đích cá nhân/học tập; tôn trọng điều khoản của Meitu/Wink và pháp luật.
 
@@ -119,4 +131,4 @@ Lỗi này có thể do **TrustKit pinning** trên host bị MITM, hoặc do scr
 
 - Chỉ mở khoá các tính năng mà response API quyết định; **không đảm bảo** các tính năng kiểm tra/tiêu credit phía server (ví dụ một số tính năng AI xoá ảnh, xuất chất lượng cao). Nhiều người dùng báo các tính năng AI của Meitu vẫn bị server từ chối dù đã có script (xem issue #378 của top.hookvip.pro).
 - Nếu app đã cache trạng thái VIP, tắt module có thể vẫn còn VIP đến khi app refresh/đăng nhập lại/xoá app.
-- Script có thể cần cập nhật khi app đổi version; đây là bản cập nhật ngày 2026-12-19 (v2.8), hạn VIP giả lập 31/12/2030.
+- Script có thể cần cập nhật khi app đổi version; Meitu cập nhật ngày 2026-12-19 (v2.8), hạn VIP giả lập 31/12/2030; Wink cập nhật ngày 2026-12-22 (v3.0), hạn hiển thị 01/01/2036.
