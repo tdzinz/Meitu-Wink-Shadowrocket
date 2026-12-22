@@ -1,0 +1,17 @@
+# =========================================================
+# Wink VIP - bản chẩn đoán (probe)
+# Không sửa response. Mỗi response của api-sub.meitu.com sẽ nổ 1 thông báo
+# kèm URL + đoạn đầu body, để biết module có bắt được vip_info hay không.
+# Dùng xong thì tắt/xoá module này.
+# =========================================================
+#!name=Wink VIP Probe Inline
+#!desc=Chẩn đoán: báo URL + body của api-sub.meitu.com để kiểm tra module có bắt được VIP hay không. Không sửa dữ liệu.
+#!author=tdzinz
+#!version=3.0
+#!date=2026-12-22
+
+[Script]
+Wink Probe = type=http-response, pattern=^https?:\/\/api-sub\.meitu\.com\/, requires-body=true, max-size=-1, timeout=60, script-path="data:text/javascript;base64,LyoKICogV2luayBWSVAgUHJvYmUgLSBzY3JpcHQgY2jhuqluIMSRb8OhbiBjaG8gU2hhZG93cm9ja2V0ICh2MS4wKQogKiBLaMO0bmcgc+G7rWEgcmVzcG9uc2UuIENo4buJIGLDoW8gVVJMICsgxJFv4bqhbiDEkeG6p3UgYm9keSBj4bunYSBhcGktc3ViLm1laXR1LmNvbQogKiDEkeG7gyBiaeG6v3QgbW9kdWxlIGPDsyBNSVRNIMSRxrDhu6NjIGhheSBraMO0bmcsIHbDoCByZXNwb25zZSB2aXBfaW5mbyB0cuG6oyBnw6wuCiAqIEPhuqJOSCBCw4FPOiBib2R5IGPDsyB0aOG7gyBjaOG7qWEgdG9rZW4vYWNjb3VudCBpZCAtPiBjaOG7iSBkw7luZyBraGkgY+G6p24sIHhvbmcgdOG6r3QgbmdheS4KICovCihmdW5jdGlvbiAoKSB7CiAgInVzZSBzdHJpY3QiOwogIHRyeSB7CiAgICB2YXIgdXJsID0gKCRyZXF1ZXN0ICYmICRyZXF1ZXN0LnVybCkgfHwgIiI7CiAgICB2YXIgYm9keSA9ICgkcmVzcG9uc2UgJiYgJHJlc3BvbnNlLmJvZHkpIHx8ICIiOwogICAgdmFyIHNob3J0ID0gU3RyaW5nKHVybCkucmVwbGFjZSgvXmh0dHBzPzpcL1wvLywgIiIpLnNsaWNlKDAsIDEyMCk7CiAgICB2YXIgc25pcHBldCA9IFN0cmluZyhib2R5KS5yZXBsYWNlKC9ccysvZywgIiAiKS5zbGljZSgwLCAzNjApOwogICAgJG5vdGlmaWNhdGlvbi5wb3N0KCJXaW5rIHByb2JlIElOTElORSIsIHNob3J0LCBzbmlwcGV0IHx8ICIoYm9keSBy4buXbmcpIik7CiAgfSBjYXRjaCAoZXJyKSB7fQogICRkb25lKHt9KTsKfSkoKTsK"
+
+[MITM]
+hostname = %APPEND% api-sub.meitu.com
