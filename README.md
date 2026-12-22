@@ -23,6 +23,14 @@ shadowrocket://install?module=https://raw.githubusercontent.com/tdzinz/Meitu-Win
 shadowrocket://install?module=https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/WinkVIP.module
 ```
 
+**Wink (VIP) — file conf riêng** (không cần module; sẽ thay config đang dùng):
+
+```
+https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/WinkVIP-2036.conf
+```
+
+Cách dùng conf: Shadowrocket → Cấu hình → dấu `+` → dán link trên → tải về → **Dùng cấu hình** → bấm `ⓘ` ở config vừa dùng → **HTTPS Decryption** → **Certificate** → **Generate new CA certificate** → **Install certificate** → cài profile + bật tin cậy trong iOS (Cài đặt → Cài đặt chung → Thông tin → Cài đặt tin cậy chứng chỉ). File conf **không chứa sẵn CA**.
+
 ## Thay đổi so với bản cũ
 
 - **Wink v3.0 (2026-12-22)**: viết lại `scripts/wink-vip.js` theo đúng schema `VipInfoData` của Wink 3.x (đối chiếu APK 3.22.5): `invalid_time`, `valid_time`, `current_order_invalid_time`, `active_order_id`, `membership.id`, `membership.level`... đều gửi dạng **số** (bản K4Z3X0R gửi chuỗi, Gson Android tự ép kiểu nhưng decoder iOS dễ fail → vẫn hiện gói trả phí). Giữ nguyên `data` gốc, chỉ ghi đè field quyền lợi; **không** ghi đè `login_vip_check` (schema token khác); bỏ header framing cũ. Hạn mặc định **2036-01-01** (`2082758400000` ms, đổi thành `4070908800000` nếu muốn 2099). Thêm `WinkVIP-probe.module` + `scripts/wink-probe.js` để chẩn đoán xem module có bắt được `vip_info` hay không. Bản remote là bản chính; `WinkVIP-inline.module` chỉ là dự phòng base64.
@@ -55,6 +63,7 @@ MeituVIP.module          # pattern (h5|api).xiuxiu.meitu.com, bỏ qua feed/sear
 WinkVIP.module           # pattern api-sub.meitu.com/.*vip, script remote (bản chính)
 WinkVIP-inline.module    # cùng script nhưng nhúng base64 (dự phòng)
 WinkVIP-probe.module     # chẩn đoán: báo URL + body api-sub, không sửa gì
+WinkVIP-2036.conf        # file conf riêng (thay config đang dùng, có [MITM] enable = true)
 scripts/meitu-vip.js     # VIP + rights/consume + quota + chặn quảng cáo Lưu/Xuất, pass-through JSON lạ
 scripts/wink-vip.js      # VipInfoData đúng kiểu số, hạn 2036, giữ field gốc
 scripts/wink-probe.js    # script chẩn đoán
@@ -66,7 +75,7 @@ scripts/wink-probe.js    # script chẩn đoán
 2. **Không ghi đè endpoint sai schema**: `login_vip_check.json` dùng model token `vwc`, không phải `VipInfoData`; bản cũ thay `data` của cả endpoint này bằng object VIP. v3.0 bỏ qua endpoint đó.
 3. **Module inline `data:text/javascript;base64,...`**: nhiều bản Shadowrocket không chạy `script-path` dạng `data:`. Bản chính dùng URL raw GitHub. Nếu nghi ngờ, thử `WinkVIP-probe.module`: mở Wink → vào trang VIP, nếu không có thông báo nào thì module/MITM chưa bắt được request.
 
-Sau khi cài: xoá module Wink cũ → thêm `WinkVIP.module` → bật HTTPS Decryption + tạo/cài/tin cậy CA trên **config đang dùng** (module không tự sinh CA; `WinkVIP.conf` cũng không chứa CA) → **tắt hẳn Wink rồi mở lại** → vào 我的 → 会员中心. Nếu vẫn hiện gói trả phí, bật thêm `WinkVIP-probe.module` (tắt module kia đi) để xem có thông báo `vip_info.json` không.
+Sau khi cài: xoá module Wink cũ → thêm `WinkVIP.module` → bật HTTPS Decryption + tạo/cài/tin cậy CA trên **config đang dùng** (module không tự sinh CA; `WinkVIP-2036.conf` cũng không chứa CA) → **tắt hẳn Wink rồi mở lại** → vào 我的 → 会员中心. Nếu vẫn hiện gói trả phí, bật thêm `WinkVIP-probe.module` (tắt module kia đi) để xem có thông báo `vip_info.json` không.
 
 ## Nếu chọn được hiệu ứng nhưng bấm Lưu bị bắt đăng ký / xoá hiệu ứng
 
