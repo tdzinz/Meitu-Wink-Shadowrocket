@@ -44,7 +44,7 @@ shadowrocket://install?module=https://raw.githubusercontent.com/tdzinz/Meitu-Win
 ## Cách dùng
 
 1. Xoá module bản cũ (nếu có), thêm module bằng link trên và bật lên.
-2. Bật **HTTPS Decryption**, tin cậy CA; đặt Global Routing = **Config**.
+2. Bật **HTTPS Decryption** trên config đang dùng và cài/tin cậy CA (module không tự sinh CA): bấm `ⓘ` ở config đang dùng → **HTTPS Decryption** → **Certificate** → **Generate new CA certificate** → **Install certificate** → cài profile trong iOS Settings → General → About → Certificate Trust Settings → bật tin cậy Shadowrocket CA. Đặt Global Routing = **Config**. Nếu hay đổi config, sau khi CA đã tin cậy có thể tạo certificate module (`[MITM] enable = true`, `ca-passphrase = Shadowrocket`, `ca-p12 = <CA copy từ config>`).
 3. Tắt hẳn app rồi mở lại. Nếu chưa ăn: đăng xuất/đăng nhập lại hoặc xoá app/cài lại để bỏ cache cũ.
 4. Mở trang VIP trong app để app gọi lại các API trạng thái tài khoản trên `h5/api.xiuxiu.meitu.com`.
 
@@ -66,7 +66,7 @@ scripts/wink-probe.js    # script chẩn đoán
 2. **Không ghi đè endpoint sai schema**: `login_vip_check.json` dùng model token `vwc`, không phải `VipInfoData`; bản cũ thay `data` của cả endpoint này bằng object VIP. v3.0 bỏ qua endpoint đó.
 3. **Module inline `data:text/javascript;base64,...`**: nhiều bản Shadowrocket không chạy `script-path` dạng `data:`. Bản chính dùng URL raw GitHub. Nếu nghi ngờ, thử `WinkVIP-probe.module`: mở Wink → vào trang VIP, nếu không có thông báo nào thì module/MITM chưa bắt được request.
 
-Sau khi cài: xoá module Wink cũ → thêm `WinkVIP.module` → bật HTTPS Decryption + tin cậy CA → **tắt hẳn Wink rồi mở lại** → vào 我的 → 会员中心. Nếu vẫn hiện gói trả phí, bật thêm `WinkVIP-probe.module` (tắt module kia đi) để xem có thông báo `vip_info.json` không.
+Sau khi cài: xoá module Wink cũ → thêm `WinkVIP.module` → bật HTTPS Decryption + tạo/cài/tin cậy CA trên **config đang dùng** (module không tự sinh CA; `WinkVIP.conf` cũng không chứa CA) → **tắt hẳn Wink rồi mở lại** → vào 我的 → 会员中心. Nếu vẫn hiện gói trả phí, bật thêm `WinkVIP-probe.module` (tắt module kia đi) để xem có thông báo `vip_info.json` không.
 
 ## Nếu chọn được hiệu ứng nhưng bấm Lưu bị bắt đăng ký / xoá hiệu ứng
 
