@@ -1,0 +1,18 @@
+# =========================================================
+# Wink - module gốc lấy từ danh sách whatshub/yfamilys
+# Link gốc: https://yfamilys.com/module/wink.module (whatshub.top chuyển hướng tới đây)
+# Tác giả module: yqc007; script gốc: Hausd0rff (2023)
+# Script gốc dùng dữ liệu chuỗi, invalid_time = 2072, current_order_invalid_time = 2999.
+# Endpoint: chỉ /v2/user/vip_info_by_group.json
+# =========================================================
+#!name=Wink (yqc gốc)
+#!desc=Bản module gốc của yqc007/Hausd0rff, lấy từ yfamilys.com/module/wink.module. Hạn 2072/2999. Cần HTTPS Decryption + tin cậy CA của config đang dùng.
+#!homepage=https://yfamilys.com
+#!author=yqc007
+#!version=1.0
+
+[Script]
+WinkForeverVipCrack.js = type=http-response,pattern=^https?:\/\/api-sub\.meitu\.com\/v2\/user\/vip_info_by_group\.json,requires-body=1,script-path=https://raw.githubusercontent.com/yqc007/QuantumultX/master/WinkForeverVipCrack.js
+
+[MITM]
+hostname = %APPEND% api-sub.meitu.com

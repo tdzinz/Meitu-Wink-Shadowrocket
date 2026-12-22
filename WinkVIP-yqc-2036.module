@@ -1,0 +1,18 @@
+# =========================================================
+# Wink - bản yqc/Hausd0rff nhưng đổi hạn thành 2036
+# Dữ liệu giống hệt script gốc (kể cả kiểu chuỗi), chỉ đổi:
+#   invalid_time = 2082758400000 (2036-01-01)
+#   current_order_invalid_time = 2082758400000
+# Pattern giữ đúng endpoint gốc /v2/user/vip_info_by_group.json
+# =========================================================
+#!name=Wink (yqc 2036)
+#!desc=Bản sao dữ liệu WinkForeverVipCrack.js (yqc/Hausd0rff), đổi hạn hiển thị thành 2036. Cần HTTPS Decryption + tin cậy CA của config đang dùng.
+#!author=tdzinz
+#!version=1.0
+#!date=2026-12-22
+
+[Script]
+Wink VIP yqc = type=http-response,pattern=^https?:\/\/api-sub\.meitu\.com\/v2\/user\/vip_info_by_group\.json,requires-body=1,script-path=https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/scripts/wink-yqc-2036.js?v=1
+
+[MITM]
+hostname = %APPEND% api-sub.meitu.com

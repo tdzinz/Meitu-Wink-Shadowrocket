@@ -67,6 +67,10 @@ WinkVIP-2036.conf        # file conf riêng (thay config đang dùng, có [MITM]
 scripts/meitu-vip.js     # VIP + rights/consume + quota + chặn quảng cáo Lưu/Xuất, pass-through JSON lạ
 scripts/wink-vip.js      # VipInfoData đúng kiểu số, hạn 2036, giữ field gốc
 scripts/wink-probe.js    # script chẩn đoán
+WinkVIP-yqc.module       # module gốc lấy từ yfamilys.com/module/wink.module (whatshub cũ)
+WinkVIP-yqc-2036.module  # bản sao dữ liệu yqc/Hausd0rff, đổi hạn thành 2036
+WinkVIP-yqc-2036.conf    # conf riêng dùng script yqc-2036
+scripts/wink-yqc-2036.js # dữ liệu gốc yqc/Hausd0rff, invalid_time = 2082758400000
 ```
 
 ## Wink v3.0 — vì sao bản cũ vẫn hiện gói trả phí
@@ -76,6 +80,15 @@ scripts/wink-probe.js    # script chẩn đoán
 3. **Module inline `data:text/javascript;base64,...`**: nhiều bản Shadowrocket không chạy `script-path` dạng `data:`. Bản chính dùng URL raw GitHub. Nếu nghi ngờ, thử `WinkVIP-probe.module`: mở Wink → vào trang VIP, nếu không có thông báo nào thì module/MITM chưa bắt được request.
 
 Sau khi cài: xoá module Wink cũ → thêm `WinkVIP.module` → bật HTTPS Decryption + tạo/cài/tin cậy CA trên **config đang dùng** (module không tự sinh CA; `WinkVIP-2036.conf` cũng không chứa CA) → **tắt hẳn Wink rồi mở lại** → vào 我的 → 会员中心. Nếu vẫn hiện gói trả phí, bật thêm `WinkVIP-probe.module` (tắt module kia đi) để xem có thông báo `vip_info.json` không.
+
+## Module gốc từ danh sách whatshub (SoundCloud)
+
+Link `whatshub.top/module/wink.module` (nằm cùng danh sách với `soundcloud.module`) hiện chuyển hướng sang **`https://yfamilys.com/module/wink.module`**. Nội dung module gốc:
+
+- Tác giả `yqc007`, script `WinkForeverVipCrack.js` (Hausd0rff 2023).
+- Pattern **chỉ** `^https?:\/\/api-sub\.meitu\.com\/v2\/user\/vip_info_by_group\.json`.
+- Script thay toàn bộ `data` bằng object cố định, các field thời gian/order id là **chuỗi**; `invalid_time = "3249550800000"` (2072-12-21), `current_order_invalid_time = "32495529599000"` (2999-09-28). **Không phải 2036.**
+- Bản sao nguyên gốc: `WinkVIP-yqc.module` (trỏ thẳng script yqc007). Bản đổi hạn 2036, giữ nguyên dữ liệu/kiểu chuỗi: `WinkVIP-yqc-2036.module` / `WinkVIP-yqc-2036.conf`; script `scripts/wink-yqc-2036.js` chỉ đổi hai mốc thời gian thành `"2082758400000"`.
 
 ## Nếu chọn được hiệu ứng nhưng bấm Lưu bị bắt đăng ký / xoá hiệu ứng
 
