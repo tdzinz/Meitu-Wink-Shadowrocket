@@ -6,6 +6,46 @@ Bản cập nhật theo **method 2026**, dùng cho các phiên bản app mới. 
 
 ## Module
 
+### ✅ Wink VIP Full 2036 — v5.8 QuotaAI (dựa trên đúng nền v5.6-debug đang hiện gói + chặn popup)
+
+Bản **v5.8 QuotaAI** lấy **nguyên văn script của `WinkVIP-Full-v5.6-debug`** (giữ nguyên phần VIP, giả lập gói, chặn popup, vá `vesdk` `/subscribe/*`, `/meitu_ai/valid`, `/func_valid_info`, xử lý `info_by_entrance`...), chỉ thêm/sửa **đúng phần quota AI**:
+
+- `/v2/function/user/check.json` + `/v2/function/user/consume.json`: ép `code = 0`, `error_code = 0`, `ret = 0`, `success = true`; `data.result = true` với mọi dạng body — object, boolean, chuỗi JSON, `data = null`, thiếu `data`; nếu body rỗng/HTML/lỗi parse vẫn trả `{ code: 0, message: "", data: { result: true } }`.
+- `/v2/function/strategy/free.json` và các URL quota khác: giữ nguyên logic tăng quota (`remain/free/total` lên 9999, `used` về 0).
+- Tắt `TRACE_GATE` (không còn thông báo WinkTrace) — chỉ tắt thông báo, không đổi hành vi gói/popup/VIP.
+
+Không thêm bớt gì khác so với v5.6-debug. (Diff thực tế: 27 dòng thêm, 7 dòng bớt, chỉ trong `patchFunctionUser` + fallback body lỗi + `TRACE_GATE = false`.)
+
+**Cài bản v5.8 QuotaAI (remote raw script):**
+
+```
+https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/WinkVIP-Full-v5.8-QuotaAI.module
+```
+
+Cài trực tiếp:
+
+```
+shadowrocket://install?module=https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/WinkVIP-Full-v5.8-QuotaAI.module
+```
+
+Conf riêng:
+
+```
+https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/WinkVIP-Full-v5.8-QuotaAI.conf
+```
+
+Script remote để test Safari:
+
+```
+https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/scripts/wink-vip-full-v58.js?v=5.8
+```
+
+**Cách test:** xoá/tắt **tất cả** module Wink khác (kể cả v5.6-debug) → chỉ giữ một bản `WinkVIP-Full-v5.8-QuotaAI` → HTTPS Decryption + CA tin cậy → Global Routing = Config → tắt hẳn VPN Shadowrocket rồi bật lại → tắt hẳn Wink rồi mở lại. MITM hostname sẽ có 3 host: `api-sub.meitu.com, api-sub-backup.meitu.com, vesdk.meitu.com`.
+
+> Đã test mô phỏng v5.8: check/consume với `result=false`, `code=500`, `data=null`, body rỗng/HTML → đều trả `data.result = true`; `strategy/free` → quota 9999; VIP → 2036; `func_valid_info` → 9999; `meitu_ai/valid` → valid=1. Nếu sau v5.8 tính năng AI vẫn không chạy, lỗi nằm ở response cloud task `/meitu_ai/delivery` / `/meitu_ai/query` mà script không tự bịa được kết quả AI — khi đó cần xem log (v5.6-debug hoặc v6.7 Trace3D) để xác nhận.
+
+---
+
 ### 🔎 v6.7 Trace3D — giữ VIP/quota/gói như v6.5 + báo response `/meitu_ai/*` khi nhận diện 3D body (bụng) lỗi
 
 Tính năng chỉnh bụng dùng cloud task `BEAUTY_BODY_3D_DETECTOR` / `BEAUTY_BODY_3D_DETECTOR2`: app gửi `/meitu_ai/delivery` rồi poll `/meitu_ai/query`; lỗi “trong quá trình nhận diện” là do response của một trong các endpoint đó (hoặc `/subscribe/*` trước khi gửi task). Script không thể tự tạo kết quả nhận diện 3D thay server; cần xem response thật để biết lỗi do cổng client (patch được) hay server từ chối xử lý (không patch được).
