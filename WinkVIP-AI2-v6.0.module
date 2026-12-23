@@ -1,0 +1,11 @@
+#!name=Wink VIP AI2 2036 v6.0 Rollback
+#!desc=v6.0 ROLLBACK: dung nguyen ban AI2 v4.0 da chay duoc (VIP 2036 + giu goi + ep quota check/consume result=true). Chi MITM api-sub/api-sub-backup, KHONG vesdk, KHONG popup. Can HTTPS Decryption + tin cay CA. Tat/xoa moi module Wink khac.
+#!author=tdzinz
+#!version=6.0
+#!date=2026-12-23
+
+[Script]
+Wink VIP AI2 v60 = type=http-response, pattern=^https?:\/\/(api-sub|api-sub-backup)\.meitu\.com\/, requires-body=true, max-size=-1, timeout=60, script-path=https://cdn.jsdelivr.net/gh/tdzinz/Meitu-Wink-Shadowrocket@main/scripts/wink-vip-ai2-v60.js?v=6.0
+
+[MITM]
+hostname = %APPEND% api-sub.meitu.com, api-sub-backup.meitu.com

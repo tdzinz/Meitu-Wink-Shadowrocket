@@ -6,6 +6,60 @@ Bản cập nhật theo **method 2026**, dùng cho các phiên bản app mới. 
 
 ## Module
 
+### ⭐ Wink VIP AI2 2036 — v6.0 Rollback: quay lại ĐÚNG bản AI2 v4.0 đã được xác nhận chạy được
+
+Bản duy nhất từng được xác nhận **VIP 2036 + mất icon kim cương + dùng được tính năng** là **AI2 v4.0** (commit `ecc7cd1`). Các bản sau (Full v5.x, AI3D v5.x) đã thay đổi quá nhiều thứ: thêm `membership_candidates`, ép `code = 0`, thêm `info_by_entrance`, thêm MITM `vesdk.meitu.com` và patch `/subscribe/*` — đó là lúc icon kim cương quay lại, popup quảng cáo xuất hiện và Cơ thể 3D báo “người dùng đang cao”.
+
+Bản **v6.0 Rollback** dùng **nguyên văn logic AI2 v4.0** (không thêm bớt gì trong script):
+
+- Chỉ MITM `api-sub.meitu.com` + `api-sub-backup.meitu.com`; **không `vesdk`**.
+- `vip_info*` → VIP 2036, **giữ nguyên danh sách gói** như bản 4.0 (không có `membership_candidates`, không ép `code`, không đụng `info_by_entrance`).
+- `/v2/function/user/check.json` + `/v2/function/user/consume.json` → `data.result = true` (kể cả khi code lỗi); `/v2/function/strategy/free.json` → tăng quota.
+- Không đụng popup/promotion `/subscribe/conversion_popup_products.json`... và không có bất kỳ thay đổi nào khác.
+
+Chỉ đổi **tên file** và trỏ script qua **jsDelivr** để tránh cache/raw cũ.
+
+**Bản remote (script tải từ jsDelivr):**
+
+```
+https://cdn.jsdelivr.net/gh/tdzinz/Meitu-Wink-Shadowrocket@main/WinkVIP-AI2-v6.0.module
+```
+
+Cài trực tiếp:
+
+```
+shadowrocket://install?module=https://cdn.jsdelivr.net/gh/tdzinz/Meitu-Wink-Shadowrocket@main/WinkVIP-AI2-v6.0.module
+```
+
+**Bản inline (script nhúng sẵn, ~16 KB — giống bản inline 4.0 đã chạy được):**
+
+```
+https://cdn.jsdelivr.net/gh/tdzinz/Meitu-Wink-Shadowrocket@main/WinkVIP-AI2-v6.0-inline.module
+```
+
+Conf riêng:
+
+```
+https://cdn.jsdelivr.net/gh/tdzinz/Meitu-Wink-Shadowrocket@main/WinkVIP-AI2-v6.0.conf
+```
+
+Link script để test tải trong Safari:
+
+```
+https://cdn.jsdelivr.net/gh/tdzinz/Meitu-Wink-Shadowrocket@main/scripts/wink-vip-ai2-v60.js?v=6.0
+```
+
+**Cách test đúng bản đã từng chạy được:**
+
+1. Xoá/tắt **toàn bộ** module Wink khác (Full v5.0/v5.1/v5.4, debug v5.5/v5.6, AI3D v5.2/v5.3/v5.7, AI2, NoPrice, file `.sgmodule` test...). Chỉ giữ **một** bản `WinkVIP-AI2-v6.0` (ưu tiên bản inline nếu remote không chạy).
+2. Config phải có HTTPS Decryption + CA tin cậy; MITM hostname **chỉ còn** `api-sub.meitu.com, api-sub-backup.meitu.com` — **không có `vesdk.meitu.com`**.
+3. Tắt hẳn VPN Shadowrocket → bật lại → tắt hẳn Wink rồi mở lại.
+4. Kiểm tra lại: trang cá nhân VIP 2036, icon kim cương biến mất, Cơ thể 3D chạy 100%.
+
+> Nếu bản Rollback v6.0 (giống hệt 4.0) vẫn không mở được VIP trên app 3.25.0, thì app mới đã đổi dữ liệu hồ sơ khiến bản 4.0 cũ không còn khớp; khi đó mới cần bản AI3D v5.7 (đã thêm sửa VIP mới) chứ không phải do thiếu patch vesdk.
+
+---
+
 ### ✅ Wink VIP AI3D — v5.7: ép quota AI đúng trên `api-sub.meitu.com` (check/consume), KHÔNG đụng `vesdk`
 
 Đối chiếu APK 3.25.0: MTSub vẫn gọi đúng `/v2/function/user/check.json` + `/v2/function/user/consume.json`; response model `ConsumeData` chỉ có **một field boolean `result`** (`{ code, message, data: { result: boolean } }`). Khi `result = false` hoặc `code != 0`, app hiện thông báo kiểu “đang nhiều người dùng, thử lại sau”.
