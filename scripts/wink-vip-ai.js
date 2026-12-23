@@ -1,5 +1,5 @@
 /*
- * Wink VIP 2036 + Ẩn phần giá + AI quota (AI) - Shadowrocket script (v3.2, 2026-12-23)
+ * Wink VIP 2036 + Ẩn phần giá + AI quota (AI) - Shadowrocket script (v3.3, 2026-12-23)
  * ---------------------------------------------------------------------------
  * Gồm 3 phần:
  *
@@ -57,6 +57,11 @@
   var FUNCTION_USER_RE = /\/v\d+\/function\/user\/(check|consume)\.json$/;
   var FUNCTION_FREE_RE = /\/v\d+\/function\/strategy\/free\.json$/;
 
+  // Chỉ quét quota chung trên các URL liên quan AI/task/function.
+  // Tránh đụng response ví dụ info_by_entrance / rights_info (có field "used"/"count"
+  // không phải quota AI) làm app mất trạng thái gói.
+  var AI_QUOTA_PATH_RE = /\/function\/|meitu_ai|\/task|quota|credit|\/ai_|aigc|photo_?3d|meidou/;
+
   // Field quota: remaining chỉ tăng, used chỉ giảm về 0, cap tăng lên QUOTA_MAX.
   var QUOTA_LEFT = {
     remain_count: 1, remaining_count: 1, remain_times: 1, remaining_times: 1, left_count: 1,
@@ -72,14 +77,14 @@
     daily_used: 1, today_used: 1, day_used_count: 1, consumed_count: 1, consumed_times: 1,
     ai_used: 1, ai_used_count: 1, ai_used_times: 1, generate_count: 1, generated_count: 1,
     try_count: 1, retry_count: 1, times_used: 1, count_used: 1, cost_count: 1,
-    used_num: 1, used: 1, consumed: 1, used_today: 1
+    used_num: 1
   };
   var QUOTA_CAP = {
     daily_limit: 1, day_limit: 1, day_count: 1, max_count: 1, max_times: 1, limit_count: 1,
-    limit_times: 1, limit_num: 1, limit: 1, total_count: 1, total_times: 1, total_num: 1,
+    limit_times: 1, limit_num: 1, total_count: 1, total_times: 1, total_num: 1,
     quota_total: 1, quota: 1, quota_count: 1, ai_limit: 1, ai_count: 1, ai_max: 1,
-    free_limit: 1, count_limit: 1, times_limit: 1, remain_limit: 1, num: 1, count: 1,
-    can_use_max: 1, max_num: 1, max_use_count: 1, total: 1
+    free_limit: 1, count_limit: 1, times_limit: 1, remain_limit: 1,
+    can_use_max: 1, max_num: 1, max_use_count: 1
   };
   var QUOTA_MAX = 9999;
 
@@ -430,12 +435,15 @@
 
     if (isLoginCheck) { $done({}); return; }
     if (!isVipInfo) {
-      // URL khác: chỉ tăng quota nếu response có field kiểu quota; không thì pass-through.
-      var qc = boostQuota(obj, 0);
-      if (qc > 0) {
-        notify(path + " -> tăng quota (" + qc + ")");
-        emit(JSON.stringify(obj));
-        return;
+      // URL khác: chỉ tăng quota trên URL liên quan AI/task/function và chỉ khi
+      // response có field kiểu quota; còn lại pass-through tuyệt đối.
+      if (AI_QUOTA_PATH_RE.test(path)) {
+        var qc = boostQuota(obj, 0);
+        if (qc > 0) {
+          notify(path + " -> tăng quota (" + qc + ")");
+          emit(JSON.stringify(obj));
+          return;
+        }
       }
       $done({});
       return;
