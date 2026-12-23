@@ -6,6 +6,37 @@ Bản cập nhật theo **method 2026**, dùng cho các phiên bản app mới. 
 
 ## Module
 
+### ⭐⭐⭐⭐⭐ Wink VIP AI2 2036 — v6.4 NoAds (chặn popup api-sub + chặn ad server `adui.tg.meitu.com`)
+
+v6.3 vẫn còn popup vì popup không chỉ đến từ `api-sub`: APK 3.25.0 dùng **Meitu Ad SDK** với ad server `https://adui.tg.meitu.com` (và `stable-app.adui.tg.meitu.com`, `fe.adui.tg.meitu.com`). Bản v6.4 giữ nguyên AI2 v4.0 + chặn 4 endpoint popup api-sub (như v6.3) và thêm:
+
+- Script `Wink Block Ads` match `^https?://(adui|stable-app\.adui|fe\.adui)\.tg\.meitu\.com/` → trả body rỗng (`{"body":""}`) để SDK quảng cáo không dựng popup.
+- MITM thêm 3 host quảng cáo đó.
+
+**Cài bản inline v6.4 NoAds (tất cả script nhúng sẵn trong module):**
+
+```
+https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/WinkVIP-AI2-v6.4-NoAds.module
+```
+
+Cài trực tiếp:
+
+```
+shadowrocket://install?module=https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/WinkVIP-AI2-v6.4-NoAds.module
+```
+
+Conf riêng:
+
+```
+https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/WinkVIP-AI2-v6.4-NoAds.conf
+```
+
+**Cách test:** xoá/tắt **tất cả** module Wink khác (kể cả v6.3) → chỉ giữ `WinkVIP-AI2-v6.4-NoAds` → bật HTTPS Decryption + CA tin cậy → tắt hẳn VPN Shadowrocket rồi bật lại → tắt hẳn Wink rồi mở lại. MITM hostname sẽ có 5 host: `api-sub.meitu.com, api-sub-backup.meitu.com, adui.tg.meitu.com, stable-app.adui.tg.meitu.com, fe.adui.tg.meitu.com`.
+
+> Nếu v6.4 vẫn còn popup: popup lấy từ host khác hoặc SDK dùng CDN ảnh/ad khác. Khi đó bắt buộc phải có URL thật (dùng Debug v5.6 hoặc Shadowrocket Log lúc popup hiện); mình sẽ không đoán thêm endpoint.
+
+---
+
 ### ⭐⭐⭐⭐ Wink VIP AI2 2036 — v6.3 NoPopup (chặn thêm `popup_config` + `repeat_purchase_popup`)
 
 v6.2 chỉ chặn `conversion_popup_products` + `pop_ups`, nhưng APK 3.25.0 còn 2 endpoint popup khác trên `api-sub`:
