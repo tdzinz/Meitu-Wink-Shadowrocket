@@ -236,3 +236,13 @@ B?n remote: `.../WinkVIP-AI2.module`, b?n conf: `.../WinkVIP-AI2-inline.conf`.
 
 > AI2 = VIP v3.0 (KH?NG ?n danh s?ch g?i/gi? n?n trang VIP v?n hi?n t?n g?i + h?n 2036) + ?p quota AI (function check/consume result=true, t?ng remain/gi?m used tr?n URL AI). B?n NoPrice/AI c? l?m r?ng danh s?ch g?i n?n trang VIP tr?ng. Ch? b?t 1 module Wink.
 
+
+**Wink VIP+ (SVIP) 2036 + AI** ? v4.1, c?p nh?t 2026-12-23 (th? hi?n th? VIP+ / SVIP thay v? VIP)
+
+```
+https://cdn.jsdelivr.net/gh/tdzinz/Meitu-Wink-Shadowrocket@main/WinkVIP-SVIP-inline.module
+https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/WinkVIP-SVIP-inline.module?v=4.1
+```
+
+> B?n SVIP ?p `sub_type=3`, `is_svip=true`, `membership.id=7, level=2, level_name=SVIP` + gi? h?n 2036 + ?p quota AI. Ch? l? d? li?u ph?a m?y; n?u app kh?ng nh?n s? quay l?i d?ng `WinkVIP-AI2-inline.module`. Ch? b?t 1 module Wink.
+
