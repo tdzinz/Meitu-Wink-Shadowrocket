@@ -6,6 +6,30 @@ Bản cập nhật theo **method 2026**, dùng cho các phiên bản app mới. 
 
 ## Module
 
+### 🔎 v6.6 TraceAds — giữ VIP/quota/gói như v6.5 + tự báo URL popup "Body Shaping / Try Now"
+
+Popup trong ảnh mới là creative **“Body Shaping / Try Now”** (tiếng Anh), không phải 4 endpoint api-sub đã chặn và cũng không phải `adui.tg.meitu.com` (v6.4 đã chặn host đó mà popup vẫn đổi creative). Nó có thể đến từ operation guide/config trên `captain.meitu.com`, `api.meitu.com`, `vesdk.meitu.com` hoặc cache local. Không thể chặn đúng nếu không biết URL/host.
+
+Bản **v6.6 TraceAds** = v6.5 SimPackage (VIP 2036 + quota + patchProductExpiry 2036, vẫn hoạt động) + một script phụ chỉ để **báo thông báo `WinkAdTrace`** khi response có dấu hiệu popup/quảng cáo (`popup`, `pop_up`, `promotion`, `operation`, `guide`, `convert`, `banner`, `body`, `Body Shaping`, `Try Now`...) trên các host: `api-sub`, `api-sub-backup`, `vesdk`, `captain`, `api.meitu.com`, `adui.tg.meitu.com`... Nó **không sửa** response quảng cáo, chỉ báo URL + đoạn body.
+
+**Cài v6.6 TraceAds (inline):**
+
+```
+https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/WinkVIP-AI2-v6.6-TraceAds.module
+```
+
+Cách lấy log:
+
+1. Xoá/tắt module Wink khác → thêm `WinkVIP-AI2-v6.6-TraceAds`.
+2. Tắt hẳn VPN Shadowrocket → bật lại → tắt hẳn Wink → mở lại.
+3. Vào Cơ thể/AI đến khi popup “Body Shaping / Try Now” (hoặc “Nâng vòng một / Tạo ngay”) hiện.
+4. Mở **Trung tâm Thông báo**, chụp các thông báo **WinkAdTrace** (tiêu đề có host, dòng dưới là path, nội dung là đoạn body).
+5. Gửi ảnh các thông báo đó. Xong tắt/xoá module Trace ngay (body có thể chứa token).
+
+Có host + path + body thật, mình mới thêm đúng handler chặn popup (hoặc rule REJECT host đó) mà không đoán nữa.
+
+---
+
 ### 🏆 Wink VIP AI2 2036 — v6.5 SimPackage (đúng script đã từng chạy được: AI2 v4.0 + đồng bộ hạn gói sản phẩm 2036)
 
 Nhớ lại chi tiết bạn nói: **“giả lập được gói luôn nên mấy cái icon kim cương mất hết và sử dụng được bình thường”**. Đó chính là `patchProductExpiry` trong file test cũ `WinkVIP-AI2-Display-Test-v2.sgmodule`: ngoài VIP 2036 + quota, script còn **sửa các field hạn gói (`invalid_time`, `expire_time`, `expiry_time`, `end_time`, `valid_until`, `expiration_time`) trong response danh sách sản phẩm/gói thành 2036** để app coi như gói đang còn hạn. Các bản v6.1–v6.4 không có bước này nên app vẫn coi gói hết hạn → hiện popup/quảng cáo mua gói.
