@@ -1,0 +1,11 @@
+#!name=Meitu Probe
+#!desc=Chẩn đoán endpoint Meitu; chỉ ghi host/path/status và key JSON, không sửa dữ liệu
+#!author=tdzinz
+#!version=1.0
+#!date=2026-12-23
+
+[Script]
+Meitu Probe = type=http-response, pattern=^https:\/\/(h5|api)\.xiuxiu\.meitu\.com\/.*$, requires-body=1, max-size=1048576, timeout=30, script-path=https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/scripts/meitu-probe.js?v=1.0
+
+[MITM]
+hostname = %APPEND% h5.xiuxiu.meitu.com, api.xiuxiu.meitu.com
