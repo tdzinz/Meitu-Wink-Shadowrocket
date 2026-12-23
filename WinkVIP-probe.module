@@ -1,17 +1,11 @@
-# =========================================================
-# Wink VIP - bản chẩn đoán (probe)
-# Không sửa response. Mỗi response của api-sub.meitu.com sẽ nổ 1 thông báo
-# kèm URL + đoạn đầu body, để biết module có bắt được vip_info hay không.
-# Dùng xong thì tắt/xoá module này.
-# =========================================================
 #!name=Wink VIP Probe
-#!desc=Chẩn đoán: báo URL + body của api-sub.meitu.com để kiểm tra module có bắt được VIP hay không. Không sửa dữ liệu.
+#!desc=Chẩn đoán response VIP của Wink, không sửa dữ liệu
 #!author=tdzinz
-#!version=3.0
+#!version=3.1
 #!date=2026-12-22
 
 [Script]
-Wink Probe = type=http-response, pattern=^https?:\/\/api-sub\.meitu\.com\/, requires-body=true, max-size=-1, timeout=60, script-path=https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/scripts/wink-probe.js?v=3.0
+Wink Probe = type=http-response, pattern=^https:\/\/api-sub\.meitu\.com\/v2\/user\/vip_info(?:_by_group)?\.json(?:\?.*)?$, requires-body=1, max-size=1048576, timeout=30, script-path=https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/scripts/wink-probe.js?v=3.1
 
 [MITM]
 hostname = %APPEND% api-sub.meitu.com
