@@ -1,0 +1,11 @@
+#!name=Wink VIP Full 2036 v5.4
+#!desc=v5.4: VIP Wink 2036 + /subscribe/* + /meitu_ai/valid (valid=1, bo text chan) + func_valid_info 9999. Cac /meitu_ai/* khac (init/delivery/query) di thang. Can HTTPS Decryption + tin cay CA. Tat/xoa moi module Wink khac.
+#!author=tdzinz
+#!version=5.4
+#!date=2026-12-23
+
+[Script]
+Wink VIP Full v54 = type=http-response, pattern=^https?:\/\/(api-sub|api-sub-backup|vesdk)\.meitu\.com\/, requires-body=true, max-size=-1, timeout=60, script-path=https://cdn.jsdelivr.net/gh/tdzinz/Meitu-Wink-Shadowrocket@main/scripts/wink-vip-full-v54.js?v=5.4
+
+[MITM]
+hostname = %APPEND% api-sub.meitu.com, api-sub-backup.meitu.com, vesdk.meitu.com

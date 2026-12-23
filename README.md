@@ -6,7 +6,48 @@ Bản cập nhật theo **method 2026**, dùng cho các phiên bản app mới. 
 
 ## Module
 
-### ⚠️ Wink VIP AI3D 2036 — v5.3 (dùng khi v5.2 báo lỗi tải script / mất VIP)
+### ✅ Khuyến nghị mới nhất: Wink VIP Full 2036 — v5.4 (sửa cổng `/meitu_ai/valid` làm 3D dừng ở ~30%)
+
+Triệu chứng: 3D Photo chạy tới ~30% rồi báo **"không phát hiện được / quá nhiều người dùng, thử lại sau"**. Đối chiếu code APK: sau khi upload, app gọi `GET /meitu_ai/valid` trên `vesdk.meitu.com`; server trả `ValidResponse { valid: 0, text: "..." }` và app hiện đúng chuỗi `text` đó rồi huỷ task. Bản v5.4 MITM thêm `vesdk.meitu.com` và sửa **đúng các cổng kiểm tra**:
+
+- `/meitu_ai/valid` → `response.valid = 1`, `style = 0`, `text = ""` (bỏ toast chặn + không huỷ task).
+- `/subscribe/func_valid_info` → `total_num = free_num = right_num = 9999`.
+- Giữ nguyên phần `/subscribe/*` (query/consume/free count) và VIP 2036.
+- **Mọi `/meitu_ai/*` khác** (`*_init`, `delivery`, `query`, `query_batch`, `task_list`, `update`...) đi thẳng, không sửa — nên không phá tính năng AI như v5.0.
+- Script tải qua **jsDelivr**, tên file mới `wink-vip-full-v54.js?v=5.4` (không dính raw 404/cache).
+
+**Cài v5.4 (khuyên dùng cho 3D Photo):**
+
+```
+https://cdn.jsdelivr.net/gh/tdzinz/Meitu-Wink-Shadowrocket@main/WinkVIP-Full-v5.4.module
+```
+
+Cài trực tiếp:
+
+```
+shadowrocket://install?module=https://cdn.jsdelivr.net/gh/tdzinz/Meitu-Wink-Shadowrocket@main/WinkVIP-Full-v5.4.module
+```
+
+Conf riêng:
+
+```
+https://cdn.jsdelivr.net/gh/tdzinz/Meitu-Wink-Shadowrocket@main/WinkVIP-Full-v5.4.conf
+```
+
+**Cách dùng:**
+
+1. Xoá/tắt **tất cả** module Wink khác (AI3D v5.2/v5.3, Full v5.0/v5.1, AI2, file test `.sgmodule`...). Chỉ giữ **một** bản `WinkVIP-Full-v5.4`.
+2. Config đang dùng phải có HTTPS Decryption + CA tin cậy; MITM hostname cần đủ 3 host: `api-sub.meitu.com, api-sub-backup.meitu.com, vesdk.meitu.com` (module `%APPEND%` tự thêm).
+3. Tắt hẳn VPN Shadowrocket → bật lại → tắt hẳn Wink rồi mở lại.
+4. Thử 3D Photo. Nếu vẫn dừng ở ~30% và báo lỗi, mở thử link script trong Safari để chắc máy tải được:
+   `https://cdn.jsdelivr.net/gh/tdzinz/Meitu-Wink-Shadowrocket@main/scripts/wink-vip-full-v54.js?v=5.4`
+5. Nếu vẫn lỗi: dùng `WinkVIP-Full-probe.module` (bản probe có MITM vesdk) để chụp các thông báo **WinkProbe RES** của `/meitu_ai/valid`, `/meitu_ai/delivery`, `/meitu_ai/query`, `/subscribe/*` gửi lại — đó là dữ liệu thật để xử lý bước tiếp theo (delivery/query).
+
+> **Giới hạn:** nếu server vẫn từ chối ở bước `/meitu_ai/delivery` hoặc trả task lỗi trong `/meitu_ai/query` (không phải ở `/meitu_ai/valid`), script không thể tự tạo kết quả AI thay server; khi đó cần log probe để xem đúng field lỗi. Bản v5.4 xử lý đúng cổng `valid` đã xác định từ code APK.
+
+---
+
+### Bản cũ: Wink VIP AI3D 2036 — v5.3 (dùng khi v5.2 báo lỗi tải script / mất VIP)
 
 Bản v5.3 dùng **cùng script api-sub-only** như v5.2 (VIP 2036 + quota AI như v4.0, KHÔNG MITM `vesdk`), nhưng đổi tên file script và tải script qua **jsDelivr** thay vì raw GitHub — để loại trừ khả năng raw GitHub trả 404 tạm thời ngay sau khi đẩy file khiến module không tải được script (mất VIP, hiện quảng cáo, 3D không chạy).
 
