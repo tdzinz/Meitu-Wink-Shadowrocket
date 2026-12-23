@@ -6,7 +6,27 @@ Bản cập nhật theo **method 2026**, dùng cho các phiên bản app mới. 
 
 ## Module
 
-### ✅ Khuyến nghị mới nhất: Wink VIP Full 2036 — v5.4 (sửa cổng `/meitu_ai/valid` làm 3D dừng ở ~30%)
+### 🔎 Cần chẩn đoán tiếp: lỗi "Không phát hiện được / Hiện tại số lượng người dùng đang cao" ở tính năng Cơ thể 3D (APK 3.25.0)
+
+Đối chiếu **APK 3.25.0** (mới tải, mới hơn bản 3.22.5 dùng trước đây):
+
+- Tính năng trong ảnh là **Cơ thể 3D / Body 3D** (`BEAUTY_BODY_3D_DETECTOR`, `BEAUTY_BODY_3D_DETECTOR2`, các mã `3D_body_lift_chest_pro`, `3D_body_lift_hips`, `3D_body_posture_correction`...). Đây là **cloud task** chạy qua `/meitu_ai/delivery` rồi poll `/meitu_ai/query` / `/meitu_ai/query_batch`.
+- **APK 3.25.0 không còn endpoint `/meitu_ai/valid`** trong danh sách path; thông báo "Không phát hiện được. Hãy thử lại." và "Hiện tại số lượng người dùng đang cao" là **chuỗi server trả trong response cloud task** (các field kiểu `text`, `media_progress_tips`, `error_code`), không phải chuỗi cố định trong app.
+- Vì vậy bản v5.4 (sửa `/meitu_ai/valid`) không giải quyết được lỗi này trên app 3.25.0. Cần xem đúng body server trả ở `/meitu_ai/delivery` / `/meitu_ai/query` để biết field nào báo lỗi và có thể sửa được hay không (nếu server từ chối xử lý AI thật thì không thể bịa kết quả thay server).
+
+**Bản debug v5.5** (giống v5.4 nhưng tự đẩy thông báo **WinkTrace** kèm URL + body gốc của `/meitu_ai/valid`, `/meitu_ai/delivery`, `/meitu_ai/query`, `/meitu_ai/query_batch`, `/subscribe/*`, `/function/user/*`, `vip_info`):
+
+```
+https://cdn.jsdelivr.net/gh/tdzinz/Meitu-Wink-Shadowrocket@main/WinkVIP-Full-v5.5-debug.module
+```
+
+Cách lấy log: tắt/xoá module đang dùng → thêm module Debug v5.5 → tắt hẳn VPN Shadowrocket rồi bật lại → tắt hẳn Wink rồi mở lại → vào **Cơ thể**, chọn mục bị lỗi và bấm chạy đến khi hiện thông báo lỗi → mở **Trung tâm Thông báo**, chụp các thông báo **WinkTrace delivery / query / query_batch / func_valid_info / ...** (ưu tiên các thông báo có chữ `error`, `busy`, `text`, `quota`, `benefit`, `limit`). Dùng xong tắt/xoá module Debug ngay (body có thể chứa token/account id).
+
+> Nếu thông báo `WinkTrace query` cho thấy server trả `response.text = "Hiện tại số lượng người dùng đang cao"` hoặc `error_code` khác 0 ở task body 3D, nghĩa là server đang từ chối xử lý AI cho tài khoản này; script phía máy chỉ sửa được dữ liệu app đọc, không thể tạo kết quả body detection thay server. Khi có log, mình sẽ xác định chính xác có thể patch field nào (ví dụ `valid`, `benefit`, `error_code`, `media_progress_tips`) hay phải dừng ở giới hạn server.
+
+---
+
+### Bản cũ: Wink VIP Full 2036 — v5.4 (sửa cổng `/meitu_ai/valid` làm 3D dừng ở ~30%)
 
 Triệu chứng: 3D Photo chạy tới ~30% rồi báo **"không phát hiện được / quá nhiều người dùng, thử lại sau"**. Đối chiếu code APK: sau khi upload, app gọi `GET /meitu_ai/valid` trên `vesdk.meitu.com`; server trả `ValidResponse { valid: 0, text: "..." }` và app hiện đúng chuỗi `text` đó rồi huỷ task. Bản v5.4 MITM thêm `vesdk.meitu.com` và sửa **đúng các cổng kiểm tra**:
 
