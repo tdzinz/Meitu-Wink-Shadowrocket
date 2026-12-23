@@ -1,0 +1,11 @@
+#!name=Wink VIP AI2 2036 v6.2 NoPopup
+#!desc=v6.2: AI2 v4.0 (VIP 2036 + giu goi + ep quota check/consume result=true) + chan popup conversion/pop_ups tren api-sub. Chi MITM api-sub/api-sub-backup, KHONG vesdk. Script raw GitHub (ban inline nhung san). Can HTTPS Decryption + tin cay CA. Tat/xoa moi module Wink khac.
+#!author=tdzinz
+#!version=6.2
+#!date=2026-12-23
+
+[Script]
+Wink VIP AI2 v62 = type=http-response, pattern=^https?:\/\/(api-sub|api-sub-backup)\.meitu\.com\/, requires-body=true, max-size=-1, timeout=60, script-path=https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/scripts/wink-vip-ai2-v62.js?v=6.2
+
+[MITM]
+hostname = %APPEND% api-sub.meitu.com, api-sub-backup.meitu.com
