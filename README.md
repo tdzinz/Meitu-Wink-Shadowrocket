@@ -51,6 +51,15 @@ shadowrocket://install?module=https://raw.githubusercontent.com/tdzinz/Meitu-Win
 https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/WinkVIP-NoPrice.conf
 ```
 
+**Bản inline (nhúng sẵn script, KHÔNG cần tải script từ GitHub)** — dùng khi máy không tải được `raw.githubusercontent.com` (mạng VN hay chặn/treo raw GitHub, nhất là lúc conf đang để `FINAL,DIRECT`):
+
+```
+https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/WinkVIP-NoPrice-inline.conf
+https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/WinkVIP-NoPrice-inline.module
+```
+
+> Bản inline chỉ cần tải 1 lần file conf/module (lúc thêm vào Shadowrocket); sau đó script nằm sẵn trong file, không phụ thuộc GitHub raw lúc chạy. Nếu Shadowrocket bản quá cũ không nhận `script-path="data:..."` thì quay lại bản remote.
+
 > Bản NoPrice đã gồm cả phần mở VIP 2036. Khi dùng nó, **tắt/xoá `WinkVIP.module`** (và module Wink của nguồn khác) để tránh 2 script cùng chạy. Cách dùng y như trên: thêm module → bật HTTPS Decryption + CA tin cậy trên config đang dùng → **tắt hẳn Wink rồi mở lại**.
 
 ## Thay đổi so với bản cũ
@@ -86,6 +95,8 @@ MeituVIP.module          # pattern (h5|api).xiuxiu.meitu.com, bỏ qua feed/sear
 WinkVIP.module           # pattern api-sub.meitu.com/.*vip, script remote (bản chính v3.0)
 WinkVIP-NoPrice.module   # v3.1: mở VIP 2036 + ẩn danh sách gói/giá, pattern toàn bộ api-sub
 WinkVIP-NoPrice.conf     # file conf riêng cho bản NoPrice (thay config đang dùng, [MITM] enable = true)
+WinkVIP-NoPrice-inline.conf   # NoPrice conf nhúng base64, không cần tải script từ GitHub
+WinkVIP-NoPrice-inline.module # NoPrice module nhúng base64, không cần tải script từ GitHub
 WinkVIP-inline.module    # cùng script nhưng nhúng base64 (dự phòng)
 WinkVIP-probe.module     # chẩn đoán: báo URL + body api-sub, không sửa gì
 WinkVIP-2036.conf        # file conf riêng (thay config đang dùng, có [MITM] enable = true)
@@ -121,6 +132,8 @@ Cách dùng:
 1. **Tắt/xoá `WinkVIP.module`** (và module Wink nguồn khác) — chỉ bật `WinkVIP-NoPrice.module`.
 2. Bật HTTPS Decryption + CA đã cài & tin cậy trên config đang dùng; bật VPN.
 3. **Tắt hẳn Wink** rồi mở lại → vào trang VIP. Bảng giá phải trống/không còn gói để chọn.
+
+**Vì sao máy này chạy mà máy khác không?** `WinkVIP-2036.conf` / `WinkVIP-NoPrice.conf` là conf riêng: (a) chỉ có hiệu lực khi đã bấm **Dùng cấu hình** cho đúng conf đó; (b) script được tải từ `raw.githubusercontent.com` — mạng chặn raw GitHub thì script không tải được và app không bị sửa gì (dùng bản `-inline` để bỏ hẳn phụ thuộc này); (c) CA phải là CA của **chính config đang dùng** và đã bật tin cậy trong iOS; (d) không bật trùng module Wink khác; (e) `FINAL,DIRECT` nên nếu ISP chặn `raw.githubusercontent.com` hoặc DNS `1.1.1.1`/`8.8.8.8` thì sẽ hỏng dù máy khác cùng mạng khác lại chạy.
 
 Nếu vẫn còn giá: (1) app cache danh sách gói — thử đăng xuất/đăng nhập lại hoặc xoá app cài lại; (2) chụp màn hình phần giá + bật probe (`WinkVIP-probe.module`) rồi gửi URL/body lúc mở trang đó để bổ sung đúng endpoint; (3) nếu giá do StoreKit/native hard-code (không lấy từ API), script response không xoá được UI đó — chỉ có thể chặn ở tầng giao diện (tweak/jailbreak), không làm được bằng module Shadowrocket.
 
