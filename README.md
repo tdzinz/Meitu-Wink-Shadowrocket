@@ -6,7 +6,42 @@ Bản cập nhật theo **method 2026**, dùng cho các phiên bản app mới. 
 
 ## Module
 
-### ✅ Khuyến nghị mới nhất: Wink VIP AI3D 2036 — v5.2, cập nhật 2026-12-23 (CHỈ api-sub, KHÔNG MITM vesdk)
+### ⚠️ Wink VIP AI3D 2036 — v5.3 (dùng khi v5.2 báo lỗi tải script / mất VIP)
+
+Bản v5.3 dùng **cùng script api-sub-only** như v5.2 (VIP 2036 + quota AI như v4.0, KHÔNG MITM `vesdk`), nhưng đổi tên file script và tải script qua **jsDelivr** thay vì raw GitHub — để loại trừ khả năng raw GitHub trả 404 tạm thời ngay sau khi đẩy file khiến module không tải được script (mất VIP, hiện quảng cáo, 3D không chạy).
+
+**Cài bằng jsDelivr (khuyên dùng cho v5.3 — cả module lẫn script đều qua jsDelivr):**
+
+```
+https://cdn.jsdelivr.net/gh/tdzinz/Meitu-Wink-Shadowrocket@main/WinkVIP-AI3D-v53.module
+```
+
+Link cài trực tiếp:
+
+```
+shadowrocket://install?module=https://cdn.jsdelivr.net/gh/tdzinz/Meitu-Wink-Shadowrocket@main/WinkVIP-AI3D-v53.module
+```
+
+Bản raw (dự phòng):
+
+```
+https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/WinkVIP-AI3D-v53.module
+https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/WinkVIP-AI3D-v53.conf
+```
+
+**Trước khi cài v5.3, làm đúng thứ tự sau:**
+
+1. Xoá **tất cả** module Wink đang có (kể cả bản Full v5.0/v5.1, AI3D v5.2, các bản test `.sgmodule`). Không bật 2 module Wink cùng lúc.
+2. Vào Config đang dùng → MITM hostname: bảo đảm **không còn `vesdk.meitu.com`** (nếu còn, xoá dòng đó hoặc tạo config mới chỉ có `api-sub.meitu.com, api-sub-backup.meitu.com`).
+3. Tắt hẳn VPN Shadowrocket → bật lại → thêm module v5.3 bằng link jsDelivr ở trên.
+4. Bật HTTPS Decryption + CA tin cậy; Global Routing = Config; tắt hẳn Wink rồi mở lại.
+5. Thử 3D. Nếu vẫn mất VIP/quảng cáo: mở thử link sau trong Safari để kiểm tra máy có tải được script không:
+   `https://cdn.jsdelivr.net/gh/tdzinz/Meitu-Wink-Shadowrocket@main/scripts/wink-vip-ai3d-v53.js?v=5.3` (phải hiện ra code JavaScript).
+6. Nếu Safari tải được script mà app vẫn lỗi: dùng `WinkVIP-AI3D-probe.module` (chỉ MITM api-sub) để lấy log **WinkProbe REQ/RES** gửi lại. Không đoán thêm khi chưa có log.
+
+---
+
+### Bản cũ: Wink VIP AI3D 2036 — v5.2, cập nhật 2026-12-23 (CHỈ api-sub, KHÔNG MITM vesdk)
 
 Lý do có bản này: v5.1 vẫn làm **3D Photo / tính năng AI không chạy** dù đã pass-through `/meitu_ai/*`. Nguyên nhân còn lại là việc **MITM chính host `vesdk.meitu.com`** (thêm host vào HTTPS Decryption) đã can thiệp vào các request khởi tạo / cloud task của AI (pinning, streaming, body lớn...), trong khi bản v4.0 chỉ MITM `api-sub` thì 3D/AI chạy bình thường. Bản **AI3D v5.2** chỉ MITM `api-sub.meitu.com` + `api-sub-backup.meitu.com`, giữ nguyên cách ép quota AI của v4.0 và giữ bản sửa VIP 2036 mới (membership + membership_candidates + info_by_entrance).
 
