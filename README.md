@@ -6,6 +6,54 @@ Bản cập nhật theo **method 2026**, dùng cho các phiên bản app mới. 
 
 ## Module
 
+### 🏆 Wink VIP AI2 2036 — v6.5 SimPackage (đúng script đã từng chạy được: AI2 v4.0 + đồng bộ hạn gói sản phẩm 2036)
+
+Nhớ lại chi tiết bạn nói: **“giả lập được gói luôn nên mấy cái icon kim cương mất hết và sử dụng được bình thường”**. Đó chính là `patchProductExpiry` trong file test cũ `WinkVIP-AI2-Display-Test-v2.sgmodule`: ngoài VIP 2036 + quota, script còn **sửa các field hạn gói (`invalid_time`, `expire_time`, `expiry_time`, `end_time`, `valid_until`, `expiration_time`) trong response danh sách sản phẩm/gói thành 2036** để app coi như gói đang còn hạn. Các bản v6.1–v6.4 không có bước này nên app vẫn coi gói hết hạn → hiện popup/quảng cáo mua gói.
+
+Bản **v6.5 SimPackage** dùng **đúng nguyên script của bản test v2 đã chạy được** (đã giải mã base64 từ `WinkVIP-AI2-Display-Test-v2.sgmodule`):
+
+- VIP 2036 (`vip_info*`) + giữ danh sách gói.
+- Ép quota `/v2/function/user/check.json` + `consume.json` → `data.result = true`.
+- `patchProductExpiry`: đồng bộ hạn sản phẩm/gói trong `/v2/entrance/products*`, `/v2/product/list*`... thành `2036-01-01` (giữ nguyên giá/sản phẩm, chỉ đổi hạn).
+- Chỉ MITM `api-sub.meitu.com` + `api-sub-backup.meitu.com`, **không `vesdk`**, không chặn ad host.
+
+**Bản inline v6.5 (script nhúng sẵn, khuyên dùng):**
+
+```
+https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/WinkVIP-AI2-v6.5-SimPackage-inline.module
+```
+
+Cài trực tiếp:
+
+```
+shadowrocket://install?module=https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/WinkVIP-AI2-v6.5-SimPackage-inline.module
+```
+
+Bản remote (raw script):
+
+```
+https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/WinkVIP-AI2-v6.5-SimPackage.module
+```
+
+Conf riêng:
+
+```
+https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/WinkVIP-AI2-v6.5-SimPackage.conf
+https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/WinkVIP-AI2-v6.5-SimPackage-inline.conf
+```
+
+Script remote để test Safari:
+
+```
+https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/scripts/wink-vip-ai2-v65.js?v=6.5
+```
+
+**Cách test:** xoá/tắt **tất cả** module Wink khác (kể cả v6.4) → chỉ giữ một bản `WinkVIP-AI2-v6.5-SimPackage` (ưu tiên bản inline) → MITM chỉ còn `api-sub.meitu.com, api-sub-backup.meitu.com` (không `vesdk`, không `adui`) → HTTPS Decryption + CA tin cậy → tắt hẳn VPN Shadowrocket rồi bật lại → tắt hẳn Wink rồi mở lại. Nếu app còn cache gói cũ, xoá app/cài lại hoặc đăng xuất/đăng nhập.
+
+> Đây là bản sát nhất với trạng thái “đã từng chạy được” bạn nhớ. Nếu v6.5 vẫn hiện popup mua gói thì cần xem app 3.25.0 có còn đọc hạn gói từ endpoint khác (ví dụ `info_by_entrance` / `rights_info`) — khi đó dùng Debug để lấy URL/body thật, không đoán thêm.
+
+---
+
 ### ⭐⭐⭐⭐⭐ Wink VIP AI2 2036 — v6.4 NoAds (chặn popup api-sub + chặn ad server `adui.tg.meitu.com`)
 
 v6.3 vẫn còn popup vì popup không chỉ đến từ `api-sub`: APK 3.25.0 dùng **Meitu Ad SDK** với ad server `https://adui.tg.meitu.com` (và `stable-app.adui.tg.meitu.com`, `fe.adui.tg.meitu.com`). Bản v6.4 giữ nguyên AI2 v4.0 + chặn 4 endpoint popup api-sub (như v6.3) và thêm:

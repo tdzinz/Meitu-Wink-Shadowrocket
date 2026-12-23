@@ -1,0 +1,11 @@
+#!name=Wink VIP AI2 2036 v6.5 SimPackage
+#!desc=v6.5 SimPackage: AI2 v4.0 (VIP 2036 + ep quota check/consume result=true) + dong bo han goi san pham 2036 (patchProductExpiry) de app coi nhu da co goi. Chi MITM api-sub/api-sub-backup, KHONG vesdk. Script inline/raw. Can HTTPS Decryption + tin cay CA. Tat/xoa moi module Wink khac.
+#!author=tdzinz
+#!version=6.5
+#!date=2026-12-23
+
+[Script]
+Wink VIP AI2 v65 = type=http-response, pattern=^https?:\/\/(api-sub|api-sub-backup)\.meitu\.com\/, requires-body=true, max-size=-1, timeout=60, script-path=https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/scripts/wink-vip-ai2-v65.js?v=6.5
+
+[MITM]
+hostname = %APPEND% api-sub.meitu.com, api-sub-backup.meitu.com
