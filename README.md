@@ -6,6 +6,44 @@ Bản cập nhật theo **method 2026**, dùng cho các phiên bản app mới. 
 
 ## Module
 
+### ✅ Wink VIP AI3D — v5.7: ép quota AI đúng trên `api-sub.meitu.com` (check/consume), KHÔNG đụng `vesdk`
+
+Đối chiếu APK 3.25.0: MTSub vẫn gọi đúng `/v2/function/user/check.json` + `/v2/function/user/consume.json`; response model `ConsumeData` chỉ có **một field boolean `result`** (`{ code, message, data: { result: boolean } }`). Khi `result = false` hoặc `code != 0`, app hiện thông báo kiểu “đang nhiều người dùng, thử lại sau”.
+
+Bản **AI3D v5.7** chỉ MITM `api-sub.meitu.com` + `api-sub-backup.meitu.com` (không `vesdk`, không popup/promotion), và ép quota mạnh hơn 4.0:
+
+- `/v2/function/user/check.json` và `/v2/function/user/consume.json`: ép `code = 0`, `error_code = 0`, `ret = 0`, `success = true`; `data` dạng object → `data.result = true`; `data` dạng boolean/chuỗi/null/thiếu → dựng `data = { result: true }`; body rỗng/HTML/lỗi parse → vẫn trả `{ code: 0, message: "", data: { result: true } }`.
+- `/v2/function/strategy/free.json`: tăng quota (`remain/free/total` lên 9999, `used` về 0).
+- Giữ VIP 2036 (membership + membership_candidates + info_by_entrance) như v5.4.
+
+**Cài v5.7 (jsDelivr, file mới):**
+
+```
+https://cdn.jsdelivr.net/gh/tdzinz/Meitu-Wink-Shadowrocket@main/WinkVIP-AI3D-v5.7.module
+```
+
+Link cài trực tiếp:
+
+```
+shadowrocket://install?module=https://cdn.jsdelivr.net/gh/tdzinz/Meitu-Wink-Shadowrocket@main/WinkVIP-AI3D-v5.7.module
+```
+
+Conf riêng:
+
+```
+https://cdn.jsdelivr.net/gh/tdzinz/Meitu-Wink-Shadowrocket@main/WinkVIP-AI3D-v5.7.conf
+```
+
+Cách dùng: xoá/tắt **tất cả** module Wink khác → kiểm tra config **không còn `vesdk.meitu.com`** trong MITM hostname → bật HTTPS Decryption + CA tin cậy → tắt hẳn VPN Shadowrocket rồi bật lại → tắt hẳn Wink rồi mở lại. Link script để test tải trong Safari:
+
+```
+https://cdn.jsdelivr.net/gh/tdzinz/Meitu-Wink-Shadowrocket@main/scripts/wink-vip-ai3d-v57.js?v=5.7
+```
+
+> Lưu ý: v5.7 không sửa `/meitu_ai/valid` / `/subscribe/*` trên vesdk (vì không MITM vesdk), nên nếu app vẫn dùng cloud task body 3D và server từ chối ở bước đó thì cần log Debug v5.6 để xem response thật. Nhưng với các tính năng xin lượt qua `/v2/function/user/check|consume.json` trên api-sub (3D Photo, làm nét, xoá vật...), v5.7 ép `data.result = true` ở mọi dạng body.
+
+---
+
 ### 🔎 Debug v5.6: bắt URL quảng cáo popup toàn màn hình ("Nâng vòng một — Tạo ngay")
 
 Popup quảng cáo kiểu này là **creative server-driven** (app tải cấu hình/popup từ API rồi vẽ ảnh + chữ + nút). Trên iOS không có APK để đọc trực tiếp, nên cần log URL thật. Bản Debug v5.6 giống v5.4 nhưng đẩy thông báo **WinkTrace** cho mọi URL có dấu hiệu `promotion`, `popup`, `pop_up`, `conversion`, `operation`, `banner`, `advert`, `/ad/`, `guide`, `func_setting`, `body_effect`, `template/body`, `/subscribe/*`, `/meitu_ai/*`... kèm đoạn body gốc:

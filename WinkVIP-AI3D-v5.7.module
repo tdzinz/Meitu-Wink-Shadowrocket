@@ -1,0 +1,11 @@
+#!name=Wink VIP AI3D 2036 v5.7
+#!desc=v5.7: VIP Wink 2036 + ep quota AI tren api-sub (check/consume -> data.result=true, code=0; strategy/free -> quota). CHI MITM api-sub/api-sub-backup, KHONG vesdk, KHONG dung popup/quang cao. Can HTTPS Decryption + tin cay CA. Tat/xoa moi module Wink khac.
+#!author=tdzinz
+#!version=5.7
+#!date=2026-12-23
+
+[Script]
+Wink VIP AI3D v57 = type=http-response, pattern=^https?:\/\/(api-sub|api-sub-backup)\.meitu\.com\/, requires-body=true, max-size=-1, timeout=60, script-path=https://cdn.jsdelivr.net/gh/tdzinz/Meitu-Wink-Shadowrocket@main/scripts/wink-vip-ai3d-v57.js?v=5.7
+
+[MITM]
+hostname = %APPEND% api-sub.meitu.com, api-sub-backup.meitu.com
