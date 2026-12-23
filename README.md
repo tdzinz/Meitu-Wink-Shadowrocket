@@ -6,6 +6,22 @@ Bản cập nhật theo **method 2026**, dùng cho các phiên bản app mới. 
 
 ## Module
 
+### 🔎 v6.7 Trace3D — giữ VIP/quota/gói như v6.5 + báo response `/meitu_ai/*` khi nhận diện 3D body (bụng) lỗi
+
+Tính năng chỉnh bụng dùng cloud task `BEAUTY_BODY_3D_DETECTOR` / `BEAUTY_BODY_3D_DETECTOR2`: app gửi `/meitu_ai/delivery` rồi poll `/meitu_ai/query`; lỗi “trong quá trình nhận diện” là do response của một trong các endpoint đó (hoặc `/subscribe/*` trước khi gửi task). Script không thể tự tạo kết quả nhận diện 3D thay server; cần xem response thật để biết lỗi do cổng client (patch được) hay server từ chối xử lý (không patch được).
+
+Bản **v6.7 Trace3D** = v6.5 SimPackage (VIP 2036 + quota + patchProductExpiry 2036) + script phụ chỉ báo thông báo **Wink3D** kèm URL + body của các response trên `vesdk.meitu.com` thuộc `/meitu_ai/delivery`, `/meitu_ai/query`, `/meitu_ai/query_batch`, `/meitu_ai/task_list`, `/meitu_ai/update`, `/subscribe/*`.
+
+**Cài v6.7 Trace3D (inline):**
+
+```
+https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/WinkVIP-AI2-v6.7-Trace3D.module
+```
+
+Cách lấy log: xoá/tắt module Wink khác → thêm `WinkVIP-AI2-v6.7-Trace3D` → tắt hẳn VPN Shadowrocket → bật lại → tắt hẳn Wink → mở lại → vào Cơ thể, chọn **Bụng** và chạy đến khi báo lỗi nhận diện → mở Trung tâm Thông báo, chụp các thông báo **Wink3D** (ưu tiên `delivery`, `query`, `query_batch`, `func_valid_info`, `func_limit_batch_query`). Gửi ảnh các thông báo đó; xong tắt/xoá module Trace ngay.
+
+---
+
 ### 🔎 v6.6 TraceAds — giữ VIP/quota/gói như v6.5 + tự báo URL popup "Body Shaping / Try Now"
 
 Popup trong ảnh mới là creative **“Body Shaping / Try Now”** (tiếng Anh), không phải 4 endpoint api-sub đã chặn và cũng không phải `adui.tg.meitu.com` (v6.4 đã chặn host đó mà popup vẫn đổi creative). Nó có thể đến từ operation guide/config trên `captain.meitu.com`, `api.meitu.com`, `vesdk.meitu.com` hoặc cache local. Không thể chặn đúng nếu không biết URL/host.
