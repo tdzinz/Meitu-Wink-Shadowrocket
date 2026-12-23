@@ -6,6 +6,20 @@ Bản cập nhật theo **method 2026**, dùng cho các phiên bản app mới. 
 
 ## Module
 
+### 🔎 Debug v5.6: bắt URL quảng cáo popup toàn màn hình ("Nâng vòng một — Tạo ngay")
+
+Popup quảng cáo kiểu này là **creative server-driven** (app tải cấu hình/popup từ API rồi vẽ ảnh + chữ + nút). Trên iOS không có APK để đọc trực tiếp, nên cần log URL thật. Bản Debug v5.6 giống v5.4 nhưng đẩy thông báo **WinkTrace** cho mọi URL có dấu hiệu `promotion`, `popup`, `pop_up`, `conversion`, `operation`, `banner`, `advert`, `/ad/`, `guide`, `func_setting`, `body_effect`, `template/body`, `/subscribe/*`, `/meitu_ai/*`... kèm đoạn body gốc:
+
+```
+https://cdn.jsdelivr.net/gh/tdzinz/Meitu-Wink-Shadowrocket@main/WinkVIP-Full-v5.6-debug.module
+```
+
+Cách làm: tắt/xoá module đang dùng → thêm Debug v5.6 → tắt hẳn VPN Shadowrocket → bật lại → tắt hẳn Wink → mở lại → vào Cơ thể/AI đến khi popup "Nâng vòng một / Tạo ngay" hiện → mở Trung tâm Thông báo, chụp các thông báo **WinkTrace conversion_popup / promotion / pop_ups / func_setting / body_effect / ...** (ưu tiên thông báo có chữ `popup`, `pop_up`, `conversion`, `banner`, `image`, `Nâng vòng`). Gửi log để mình thêm đúng endpoint vào danh sách chặn popup. Xong tắt/xoá module Debug ngay.
+
+> Các endpoint popup nghi vấn đã thấy trong APK 3.25.0: `/subscribe/conversion_popup_products.json`, `/v2/entrance/pop_ups.json`, `/promotion/config.json`, `/promotion/func_sort_list`. Debug v5.6 sẽ cho biết iOS đang gọi đúng cái nào.
+
+---
+
 ### 🔎 Cần chẩn đoán tiếp: lỗi "Không phát hiện được / Hiện tại số lượng người dùng đang cao" ở tính năng Cơ thể 3D (APK 3.25.0)
 
 Đối chiếu **APK 3.25.0** (mới tải, mới hơn bản 3.22.5 dùng trước đây):
