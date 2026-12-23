@@ -6,6 +6,20 @@ Bản cập nhật theo **method 2026**, dùng cho các phiên bản app mới. 
 
 ## Module
 
+### 🔎 v5.9 Trace3D — y nguyên v5.8 QuotaAI + báo response `/meitu_ai/*` để xem vì sao nhận diện 3D lỗi
+
+Bản v5.8 QuotaAI giữ nguyên (không sửa gì trong script v5.8). v5.9 chỉ thêm 1 script phụ trên `vesdk.meitu.com` để báo thông báo **Wink3D** kèm URL + đoạn body của `/meitu_ai/delivery`, `/meitu_ai/query`, `/meitu_ai/query_batch`, `/meitu_ai/task_list`, `/meitu_ai/update`, `/subscribe/*` — dùng để biết lỗi nhận diện 3D nằm ở cổng quota (`/subscribe/*`) hay ở cloud task server trả về (`/meitu_ai/query`).
+
+```
+https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/WinkVIP-Full-v5.9-Trace3D.module
+```
+
+Cách lấy log: xoá/tắt module khác → thêm v5.9 Trace3D → tắt hẳn VPN Shadowrocket → bật lại → tắt hẳn Wink → mở lại → vào Cơ thể/Bụng chạy đến khi báo lỗi nhận diện → mở Trung tâm Thông báo, chụp các thông báo **Wink3D** (ưu tiên `delivery`, `query`, `query_batch`, `func_valid_info`) gửi lại. Xong tắt/xoá module Trace ngay.
+
+> Về việc “ép tải nhận diện 3D xuống máy để chạy local”: trong APK 3.25.0, tính năng chỉnh bụng dùng cloud task `BEAUTY_BODY_3D_DETECTOR` / `BEAUTY_BODY_3D_DETECTOR2` (`yv3 extends t9`), không có nhánh local nào do response API điều khiển. Shadowrocket chỉ sửa được response app đọc; không thể bắt app đổi sang detector local hoặc tự tạo kết quả nhận diện 3D thay server. Nếu `/meitu_ai/query` trả `error_code`/`text` từ server thì không có cách sửa bằng script.
+
+---
+
 ### ✅ Wink VIP Full 2036 — v5.8 QuotaAI (dựa trên đúng nền v5.6-debug đang hiện gói + chặn popup)
 
 Bản **v5.8 QuotaAI** lấy **nguyên văn script của `WinkVIP-Full-v5.6-debug`** (giữ nguyên phần VIP, giả lập gói, chặn popup, vá `vesdk` `/subscribe/*`, `/meitu_ai/valid`, `/func_valid_info`, xử lý `info_by_entrance`...), chỉ thêm/sửa **đúng phần quota AI**:

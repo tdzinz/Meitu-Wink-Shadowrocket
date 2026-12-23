@@ -1,0 +1,12 @@
+#!name=Wink VIP Full 2036 v5.9 Trace3D
+#!desc=v5.9 Trace3D: y nguyen v5.8 QuotaAI (VIP/goi/popup/quota giu nguyen) + bao Wink3D URL/body response vesdk /meitu_ai/delivery|query|query_batch|task_list|update va /subscribe/* de tim loi nhan dien 3D. Dung xong tat/xoa ngay.
+#!author=tdzinz
+#!version=5.9
+#!date=2026-12-23
+
+[Script]
+Wink VIP Full v58 = type=http-response, pattern=^https?:\/\/(api-sub|api-sub-backup|vesdk)\.meitu\.com\/, requires-body=true, max-size=-1, timeout=60, script-path=https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/scripts/wink-vip-full-v58.js?v=5.8
+Wink 3D Trace = type=http-response, pattern=^https?:\/\/vesdk\.meitu\.com\/, requires-body=true, max-size=-1, timeout=60, script-path="data:text/javascript;base64,KGZ1bmN0aW9uKCl7InVzZSBzdHJpY3QiO3RyeXt2YXIgdT0oJHJlcXVlc3QmJiRyZXF1ZXN0LnVybCl8fCIiO3ZhciBwPXUucmVwbGFjZSgvXmh0dHBzPzpcL1wvW15cL10rLywiIikuc3BsaXQoIj8iKVswXTtpZigvXlwvbWVpdHVfYWlcLyhkZWxpdmVyeXxxdWVyeXxxdWVyeV9iYXRjaHx0YXNrX2xpc3R8dXBkYXRlKXxeXC9zdWJzY3JpYmVcLy9pLnRlc3QocCkpe3ZhciBiPSgkcmVzcG9uc2UmJnR5cGVvZiAkcmVzcG9uc2UuYm9keT09PSJzdHJpbmciKT8kcmVzcG9uc2UuYm9keToiIjskbm90aWZpY2F0aW9uLnBvc3QoIldpbmszRCAiK3Auc2xpY2UoMCw0NSkscC5zbGljZSgwLDk1KSxiLnJlcGxhY2UoL1xzKy9nLCIgIikuc2xpY2UoMCw3NTApfHwiKGVtcHR5KSIpO319Y2F0Y2goZSl7fSAkZG9uZSh7fSk7fSkoKTs="
+
+[MITM]
+hostname = %APPEND% api-sub.meitu.com, api-sub-backup.meitu.com, vesdk.meitu.com
