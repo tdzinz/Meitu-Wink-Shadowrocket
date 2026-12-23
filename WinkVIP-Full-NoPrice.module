@@ -1,0 +1,11 @@
+#!name=Wink VIP Full NoPrice 2036
+#!desc=M? kho� VIP Wink (h?n 2036) + quy?n d�ng UHD/AI/MeiDou + quota AI/function + s? du + ?n danh s�ch g�i/gi�. C?n HTTPS Decryption + tin c?y CA. T?t/xo� m?i module Wink kh�c khi d�ng b?n n�y.
+#!author=tdzinz
+#!version=5.0
+#!date=2026-12-23
+
+[Script]
+Wink VIP Full NoPrice = type=http-response, pattern=^https?:\/\/(api-sub|api-sub-backup|vesdk)\.meitu\.com\/, requires-body=true, max-size=-1, timeout=60, script-path=https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/scripts/wink-vip-full-noprice.js?v=5.0
+
+[MITM]
+hostname = %APPEND% api-sub.meitu.com, api-sub-backup.meitu.com, vesdk.meitu.com

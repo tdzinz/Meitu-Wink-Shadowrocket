@@ -6,6 +6,76 @@ Bản cập nhật theo **method 2026**, dùng cho các phiên bản app mới. 
 
 ## Module
 
+### ✅ Khuyến nghị mới nhất: Wink VIP Full 2036 — v5.0, cập nhật 2026-12-23
+
+Bản **Full** xử lý cả 3 host `api-sub.meitu.com`, `api-sub-backup.meitu.com`, `vesdk.meitu.com`: VIP 2036 cho trang cá nhân + quyền dùng UHD/AI/MeiDou (`/subscribe/*`) + quota AI/function + số dư MeiDou/ví ảo. Bản này **không** làm rỗng danh sách gói (để tránh app mất dữ liệu gói rồi hiện sai trạng thái VIP).
+
+**Cài module Full (khuyên dùng):**
+
+```
+https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/WinkVIP-Full.module
+```
+
+Link cài trực tiếp:
+
+```
+shadowrocket://install?module=https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/WinkVIP-Full.module
+```
+
+**Bản inline (script nhúng sẵn trong file, không cần tải script từ GitHub):**
+
+```
+https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/WinkVIP-Full-inline.module
+```
+
+**File conf riêng cho Full** (không cần module; sẽ thay config đang dùng):
+
+```
+https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/WinkVIP-Full.conf
+https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/WinkVIP-Full-inline.conf
+```
+
+**Bản Full + ẩn danh sách gói/giá** (chỉ dùng sau khi bản Full ở trên đã hiện VIP 2036 và mở được tính năng; nếu bản này làm mất VIP thì quay lại bản Full):
+
+```
+https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/WinkVIP-Full-NoPrice.module
+https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/WinkVIP-Full-NoPrice-inline.module
+https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/WinkVIP-Full-NoPrice.conf
+```
+
+**Mirror jsDelivr** (nếu raw GitHub bị chặn):
+
+```
+https://cdn.jsdelivr.net/gh/tdzinz/Meitu-Wink-Shadowrocket@main/WinkVIP-Full.module
+https://cdn.jsdelivr.net/gh/tdzinz/Meitu-Wink-Shadowrocket@main/WinkVIP-Full-inline.module
+https://cdn.jsdelivr.net/gh/tdzinz/Meitu-Wink-Shadowrocket@main/WinkVIP-Full-NoPrice.module
+```
+
+**Cách dùng Full v5.0:**
+
+1. **Tắt/xoá tất cả module Wink khác** (`WinkVIP`, `WinkVIP-AI*`, `WinkVIP-AINoPrice`, `WinkVIP-SVIP`, `WinkVIP-NoPrice`...) để tránh 2 script cùng bật/xung đột MITM. Chỉ giữ **một** bản Full (hoặc Full NoPrice).
+2. Thêm module bằng link trên → bật HTTPS Decryption + CA tin cậy trên config đang dùng (module không chứa CA). Nếu dùng conf riêng: thay config đang dùng rồi vào `ⓘ` → HTTPS Decryption → tạo/cài/tin cậy CA.
+3. Đặt Global Routing = **Config**, tắt hẳn Wink (vuốt lên) rồi mở lại. Vào **trang cá nhân** đợi 3–5 giây để app gọi lại `/v2/user/vip_info_by_group.json` và `/v2/user/info_by_entrance.json`.
+4. Mở thử màn **Chất lượng UHD / AI phục hồi** và một tính năng AI; app sẽ gọi `/subscribe/exclusive_func_limit_query` trên `vesdk.meitu.com`.
+
+**Đã sửa gì so với v4.2:**
+
+- VIP: sửa cả `membership` **lẫn** `membership_candidates` về VIP thường (`level = 4`, không phải 29/SVIP), hạn `invalid_time` = 2036-01-01; xử lý `data` dạng object, chuỗi JSON hoặc `null`; **ép `code = 0`** cho `vip_info*` và `info_by_entrance` kể cả khi server trả code lỗi; patch `vip_info` lồng trong `info_by_entrance` (object hoặc chuỗi).
+- UHD/AI/MeiDou: thêm MITM `vesdk.meitu.com` và xử lý toàn bộ `/subscribe/*`:
+  - `MeidouPaymentResp` (query/valid): `coin_recharge_flag = 0`, `vip_type = 1`, `free_left = total_num = 9999`, `use_num = 0`, giá/coin = 0, các `*_free_left`/`*_avail_left`/`*_right_left` = 99999; `item_list` giá 0, `free_num = total_num = 9999`, `limit_flag = 1`. Response lỗi/null được dựng lại thành công (có tối thiểu item video + photo).
+  - `MeidouConsumeResp` (consume): `errorCode = 0`, từng item `res = 1`, `result = true`, `subscribe_task_id` khác rỗng (đúng điều kiện `isSuccess()`), `free_num = total_num = 9999`, `use_num = 0`.
+  - `FreeCountResp`/`FreeCountListResp` (batch/func_limit/rollback): `limit_flag = 1`, `limit_type` hợp lệ (1/2/3/4/7/8), `free_num = total_num = 9999`, `use_num = 0`, `result = true`, `can_share = 1`.
+  - `portrait_enhance_right_valid`: `response.result = 1`.
+  - `meta.code`/`meta.error` được đưa về `0`/rỗng; không đụng `share_*`, `meitu_ai/*_init`, `promotion/config.json`.
+- Giữ phần quota AI/function (`/v2/function/user/check|consume.json` → `data.result = true`, `strategy/free.json` → tăng quota) và thêm tăng số dư `/v1/meidou/account/balance.json`, `/v1/virtual/account/balance.json`.
+- Bản Full **không** ẩn gói; chỉ bản `Full-NoPrice` mới làm rỗng `products/product_list/retain_popup` (đúng 1 dòng `HIDE_PRODUCTS = true` khác bản Full).
+
+> **Giới hạn cần biết (nói thật):** script chỉ sửa dữ liệu app đọc ở phía máy (theo đối chiếu APK Android 3.22.5; iOS hiện tại có thể mới hơn). Chưa có response thật từ máy iOS của bạn và chưa test trên iPhone thật. Nếu server tự kiểm tra quyền/quota khi xử lý cloud task (render AI, UHD...) thì tác vụ thật vẫn có thể bị từ chối; khi đó cần gửi log/probe để xem đúng host + endpoint đang chặn. Nếu bản Full vẫn không hiện VIP 2036, hãy chắc chắn không còn module Wink cũ nào đang bật và đã bật HTTPS Decryption cho cả `api-sub.meitu.com`, `api-sub-backup.meitu.com`, `vesdk.meitu.com`.
+
+---
+
+**Các bản cũ (giữ nguyên để dự phòng):**
+
 **Meitu (VIP/SVIP)** — v2.8, cập nhật 2026-12-19
 
 ```
