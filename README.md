@@ -237,6 +237,17 @@ B?n remote: `.../WinkVIP-AI2.module`, b?n conf: `.../WinkVIP-AI2-inline.conf`.
 > AI2 = VIP v3.0 (KH?NG ?n danh s?ch g?i/gi? n?n trang VIP v?n hi?n t?n g?i + h?n 2036) + ?p quota AI (function check/consume result=true, t?ng remain/gi?m used tr?n URL AI). B?n NoPrice/AI c? l?m r?ng danh s?ch g?i n?n trang VIP tr?ng. Ch? b?t 1 module Wink.
 
 
+**Wink VIP AI NoPrice 2036** — v4.2, cập nhật 2026-12-23 (VIP 2036 + ẩn gói/giá + ép quota AI)
+
+```
+https://cdn.jsdelivr.net/gh/tdzinz/Meitu-Wink-Shadowrocket@main/WinkVIP-AINoPrice-inline.module
+https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/WinkVIP-AINoPrice-inline.module?v=4.2
+```
+
+> Bản kết hợp: mở VIP hạn 2036 (giữ nguyên tên/chuỗi hiển thị như bản VIP 2036 gốc, vá cả `vip_info` lồng trong `info_by_entrance`) + làm rỗng danh sách gói/giá như NoPrice + ép quota AI (check/consume result=true). Script: `scripts/wink-vip-ai-noprice.js?v=4.2`. Chỉ bật 1 module Wink.
+
+> Lưu ý: bản SVIP v4.1 bên dưới chỉ là thử nghiệm, chưa hiển thị được VIP+ trên app; nếu chỉ cần VIP + hạn 2036 + ẩn gói thì dùng bản AI NoPrice v4.2 này.
+
 **Wink VIP+ (SVIP) 2036 + AI** ? v4.1, c?p nh?t 2026-12-23 (th? hi?n th? VIP+ / SVIP thay v? VIP)
 
 ```
