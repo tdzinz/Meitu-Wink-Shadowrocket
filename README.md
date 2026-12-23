@@ -49,7 +49,13 @@ https://cdn.jsdelivr.net/gh/tdzinz/Meitu-Wink-Shadowrocket@main/WinkVIP-AI3D-inl
 3. Bật HTTPS Decryption + CA tin cậy; Global Routing = Config; tắt hẳn Wink rồi mở lại.
 4. Thử 3D Photo / làm nét / xoá vật. Vì không còn MITM `vesdk.meitu.com`, tab UHD/AI phục hồi có thể quay lại trạng thái có icon kim cương (nếu gating của các tab đó nằm trên vesdk) — nhưng ưu tiên hiện tại là trả lại 3D/AI như v4.0. Nếu 3D chạy lại mà UHD vẫn cần mở, mình sẽ tách riêng phần UHD sau khi có probe log.
 
-> **Nếu AI3D v5.2 vẫn không chạy 3D:** gần như chắc chắn không phải do script mà do trạng thái tài khoản/server (hoặc còn module/conf cũ giữ MITM `vesdk`). Hãy dùng `WinkVIP-Full-probe.module` ở dưới, bấm thử 3D rồi gửi các thông báo **WinkProbe REQ / RES** — đặc biệt các dòng `/function/`, `/task`, `/meitu_ai`, `/subscribe/`, `/cloud` — để mình xử lý đúng endpoint.
+> **Nếu AI3D v5.2 vẫn không chạy 3D:** gần như chắc chắn không phải do script mà do trạng thái tài khoản/server (hoặc còn module/conf cũ giữ MITM `vesdk`). Hãy dùng **probe riêng cho AI3D** (chỉ MITM `api-sub`, KHÔNG đụng `vesdk` để không tự làm hỏng 3D):
+>
+> ```
+> https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/WinkVIP-AI3D-probe.module
+> ```
+>
+> Tắt/xoá AI3D v5.2 → thêm probe AI3D → tắt hẳn Wink rồi mở lại → bấm thử 3D → mở Trung tâm Thông báo, chụp các thông báo **WinkProbe REQ / RES** (ưu tiên `/function/`, `/task`, `/cloud`, `/v2/function/...`, `/v2/user/...`) gửi lại. Probe không sửa dữ liệu; xong tắt/xoá ngay.
 
 ---
 
