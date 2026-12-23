@@ -1,0 +1,11 @@
+#!name=Wink AI Probe
+#!desc=Chẩn đoán: báo URL + đoạn đầu body của api-sub / api-winkcut / openapi.mtlab / openflow.mtlab để xem lỗi "quá tải" đến từ endpoint nào. Không sửa dữ liệu. Dùng xong thì tắt/xoá.
+#!author=tdzinz
+#!version=1.0
+#!date=2026-12-23
+
+[Script]
+Wink AI Probe = type=http-response, pattern=^https?:\/\/(?:(?:api-sub(?:-backup)?|(?:beta)?api-winkcut)\.meitu\.com|(?:openapi|openflow)(?:-pre)?\.mtlab\.meitu\.com)\/, requires-body=true, max-size=-1, timeout=60, script-path=https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/scripts/wink-probe.js?v=3.0
+
+[MITM]
+hostname = %APPEND% api-sub.meitu.com, api-sub-backup.meitu.com, api-winkcut.meitu.com, betaapi-winkcut.meitu.com, openapi.mtlab.meitu.com, openflow.mtlab.meitu.com

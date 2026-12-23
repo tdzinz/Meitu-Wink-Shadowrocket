@@ -224,3 +224,15 @@ Lỗi này có thể do **TrustKit pinning** trên host bị MITM, hoặc do scr
 - Chỉ mở khoá các tính năng mà response API quyết định; **không đảm bảo** các tính năng kiểm tra/tiêu credit phía server (ví dụ một số tính năng AI xoá ảnh, xuất chất lượng cao). Nhiều người dùng báo các tính năng AI của Meitu vẫn bị server từ chối dù đã có script (xem issue #378 của top.hookvip.pro).
 - Nếu app đã cache trạng thái VIP, tắt module có thể vẫn còn VIP đến khi app refresh/đăng nhập lại/xoá app.
 - Script có thể cần cập nhật khi app đổi version; Meitu cập nhật ngày 2026-12-19 (v2.8), hạn VIP giả lập 31/12/2030; Wink cập nhật ngày 2026-12-22 (v3.0), hạn hiển thị 01/01/2036.
+
+**Wink (VIP nh? b?n c? + ?p quota AI)** ? v4.0, c?p nh?t 2026-12-23 (khuy?n d?ng: hi?n t?n g?i + h?n 2036 nh? module VIP c?, 3D/AI kh?ng c?n kim c??ng)
+
+```
+https://cdn.jsdelivr.net/gh/tdzinz/Meitu-Wink-Shadowrocket@main/WinkVIP-AI2-inline.module
+https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/WinkVIP-AI2-inline.module?v=4.0
+```
+
+B?n remote: `.../WinkVIP-AI2.module`, b?n conf: `.../WinkVIP-AI2-inline.conf`.
+
+> AI2 = VIP v3.0 (KH?NG ?n danh s?ch g?i/gi? n?n trang VIP v?n hi?n t?n g?i + h?n 2036) + ?p quota AI (function check/consume result=true, t?ng remain/gi?m used tr?n URL AI). B?n NoPrice/AI c? l?m r?ng danh s?ch g?i n?n trang VIP tr?ng. Ch? b?t 1 module Wink.
+
