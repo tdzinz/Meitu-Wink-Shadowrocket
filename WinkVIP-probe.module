@@ -1,11 +1,11 @@
 #!name=Wink VIP Probe
-#!desc=Chẩn đoán response VIP của Wink, không sửa dữ liệu
+#!desc=Chẩn đoán tất cả response của api-sub.meitu.com, không sửa dữ liệu
 #!author=tdzinz
-#!version=3.1
-#!date=2026-12-22
+#!version=3.2
+#!date=2026-12-23
 
 [Script]
-Wink Probe = type=http-response, pattern=^https:\/\/api-sub\.meitu\.com\/v2\/user\/vip_info(?:_by_group)?\.json(?:\?.*)?$, requires-body=1, max-size=1048576, timeout=30, script-path=https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/scripts/wink-probe.js?v=3.1
+Wink Probe = type=http-response, pattern=^https:\/\/api-sub\.meitu\.com\/.*$, requires-body=1, max-size=1048576, timeout=30, script-path=https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/scripts/wink-probe.js?v=3.2
 
 [MITM]
 hostname = %APPEND% api-sub.meitu.com
