@@ -1,0 +1,20 @@
+# =========================================================
+# Wink VIP 2036 + Ẩn phần giá (NoPrice) cho Shadowrocket - v3.1 (2026-12-23)
+# Script: https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/scripts/wink-vip-noprice.js?v=3.1-noprice
+# Gồm: mở VIP như WinkVIP.module (hạn 2036) + làm rỗng danh sách gói/giá
+#       (products_group, products_by_biz_code, product/list, pop_ups...).
+# Cần: HTTPS Decryption bật + đã tin cậy CA, Global Routing = Config.
+# CHỈ BẬT MODULE NÀY, TẮT/XOÁ WinkVIP.module và các module Wink khác để tránh trùng script.
+# Sau khi bật module: tắt hẳn Wink (vuốt lên) rồi mở lại.
+# =========================================================
+#!name=Wink VIP NoPrice 2036
+#!desc=Mở khoá VIP Wink (hạn 2036) + ẩn danh sách gói/giá. Cần HTTPS Decryption + tin cậy CA. Tắt WinkVIP.module khi dùng bản này.
+#!author=tdzinz
+#!version=3.1
+#!date=2026-12-23
+
+[Script]
+Wink VIP NoPrice = type=http-response, pattern=^https?:\/\/(api-sub|api-sub-backup)\.meitu\.com\/, requires-body=true, max-size=-1, timeout=60, script-path=https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/scripts/wink-vip-noprice.js?v=3.1-noprice
+
+[MITM]
+hostname = %APPEND% api-sub.meitu.com, api-sub-backup.meitu.com

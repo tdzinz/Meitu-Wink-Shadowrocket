@@ -31,8 +31,29 @@ https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main
 
 Cách dùng conf: Shadowrocket → Cấu hình → dấu `+` → dán link trên → tải về → **Dùng cấu hình** → bấm `ⓘ` ở config vừa dùng → **HTTPS Decryption** → **Certificate** → **Generate new CA certificate** → **Install certificate** → cài profile + bật tin cậy trong iOS (Cài đặt → Cài đặt chung → Thông tin → Cài đặt tin cậy chứng chỉ). File conf **không chứa sẵn CA**.
 
+**Wink (VIP + Ẩn phần giá)** — v3.1, cập nhật 2026-12-23 (dùng khi module đã mở được VIP nhưng vẫn hiện bảng giá)
+
+```
+https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/WinkVIP-NoPrice.module
+```
+
+Link cài trực tiếp:
+
+```
+shadowrocket://install?module=https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/WinkVIP-NoPrice.module
+```
+
+**Wink (VIP + Ẩn phần giá) — file conf riêng** (không cần module; sẽ thay config đang dùng):
+
+```
+https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/WinkVIP-NoPrice.conf
+```
+
+> Bản NoPrice đã gồm cả phần mở VIP 2036. Khi dùng nó, **tắt/xoá `WinkVIP.module`** (và module Wink của nguồn khác) để tránh 2 script cùng chạy. Cách dùng y như trên: thêm module → bật HTTPS Decryption + CA tin cậy trên config đang dùng → **tắt hẳn Wink rồi mở lại**.
+
 ## Thay đổi so với bản cũ
 
+- **Wink v3.1 NoPrice (2026-12-23)**: thêm `WinkVIP-NoPrice.module` + `WinkVIP-NoPrice.conf` + `scripts/wink-vip-noprice.js`. Vẫn mở VIP 2036 như v3.0 nhưng bắt thêm các endpoint danh sách gói/giá của MTSub (`/v2/entrance/products_group.json`, `/v2/entrance/products_by_biz_code.json`, `/v2/product/list*.json`, `/v2/entrance/products*.json`, `/v2/entrance/pop_ups.json`...) và làm rỗng `products` / `product_list` / `retain_popup`, bỏ `red_envelope_promotion` + `pop_ups_item`, để app không còn dữ liệu giá để vẽ bảng gói. Pattern mở rộng thành toàn bộ `api-sub.meitu.com` + `api-sub-backup.meitu.com`; mọi URL khác vẫn pass-through. Module v3.0 cũ giữ nguyên để dự phòng.
 - **Wink v3.0 (2026-12-22)**: viết lại `scripts/wink-vip.js` theo đúng schema `VipInfoData` của Wink 3.x (đối chiếu APK 3.22.5): `invalid_time`, `valid_time`, `current_order_invalid_time`, `active_order_id`, `membership.id`, `membership.level`... đều gửi dạng **số** (bản K4Z3X0R gửi chuỗi, Gson Android tự ép kiểu nhưng decoder iOS dễ fail → vẫn hiện gói trả phí). Giữ nguyên `data` gốc, chỉ ghi đè field quyền lợi; **không** ghi đè `login_vip_check` (schema token khác); bỏ header framing cũ. Hạn mặc định **2036-01-01** (`2082758400000` ms, đổi thành `4070908800000` nếu muốn 2099). Thêm `WinkVIP-probe.module` + `scripts/wink-probe.js` để chẩn đoán xem module có bắt được `vip_info` hay không. Bản remote là bản chính; `WinkVIP-inline.module` chỉ là dự phòng base64.
 - **v2.8 (2026-12-19)**: **quay về nền v2.4 đã ổn định kết nối trên iOS**, chỉ giữ đúng phần sửa cổng quảng cáo Xuất/Lưu tối thiểu. Lý do: các script cộng đồng Trung Quốc (chxm1023/Rewrite, zirawell/R-Store, BOBOLAOSHIV587, K4Z3X0R) chỉ **merge field VIP vào JSON hiện có**, không ép `ret/error_code`, không tự tạo `data` khi response thiếu, không sửa envelope lỗi. Các thay đổi "mạnh tay" của v2.6/v2.7 (ép success, tạo data, sửa `meta.code`, thêm handler free_info/free_popup/free_* và mở rộng pattern) đã bị gỡ bỏ vì có thể là nguyên nhân gây lỗi *"Dường như có vấn đề với kết nối internet"*. v2.8 chỉ còn: (1) `/v1/vip/prompt/query.json`: xoá các entry `free_rights_detail` có `free_type` 4/5 (`AdFreeOnSave`), giữ nguyên mọi field khác; (2) `/v1/vip/vip_show.json`: thêm `vip_block_ad: 1` (vẫn merge `is_valid_user: 1`, `vip_type: 101` như v2.4); (3) giữ nguyên pattern + MITM của v2.4 (`h5.xiuxiu.meitu.com, api.xiuxiu.meitu.com`), không đụng `api.posters.meitu.com`/`api-sub.meitu.com`. Hạn VIP vẫn **31/12/2030** (`1924991999`).
 - **v2.7 (2026-12-19)**: **bỏ hẳn `api.posters.meitu.com` khỏi MITM, pattern và host allowlist của script** để sửa lỗi *"Dường như có vấn đề với kết nối internet. Vui lòng thử lại"* trên iOS (host này bị TrustKit pinning, giống `api-sub.meitu.com`). Từ v2.7 chỉ còn MITM đúng 2 host đã ổn định ở v2.4: `h5.xiuxiu.meitu.com, api.xiuxiu.meitu.com`; mọi request tới `api.posters.meitu.com` được để app đi thẳng ra server, script không đụng tới. Toàn bộ fix cổng quảng cáo Lưu/Xuất của v2.6 trên `h5/api.xiuxiu.meitu.com` vẫn giữ nguyên. Hạn VIP vẫn **31/12/2030** (`1924991999`).
@@ -60,12 +81,15 @@ Cách dùng conf: Shadowrocket → Cấu hình → dấu `+` → dán link trên
 
 ```
 MeituVIP.module          # pattern (h5|api).xiuxiu.meitu.com, bỏ qua feed/search/channel/home
-WinkVIP.module           # pattern api-sub.meitu.com/.*vip, script remote (bản chính)
+WinkVIP.module           # pattern api-sub.meitu.com/.*vip, script remote (bản chính v3.0)
+WinkVIP-NoPrice.module   # v3.1: mở VIP 2036 + ẩn danh sách gói/giá, pattern toàn bộ api-sub
+WinkVIP-NoPrice.conf     # file conf riêng cho bản NoPrice (thay config đang dùng, [MITM] enable = true)
 WinkVIP-inline.module    # cùng script nhưng nhúng base64 (dự phòng)
 WinkVIP-probe.module     # chẩn đoán: báo URL + body api-sub, không sửa gì
 WinkVIP-2036.conf        # file conf riêng (thay config đang dùng, có [MITM] enable = true)
 scripts/meitu-vip.js     # VIP + rights/consume + quota + chặn quảng cáo Lưu/Xuất, pass-through JSON lạ
 scripts/wink-vip.js      # VipInfoData đúng kiểu số, hạn 2036, giữ field gốc
+scripts/wink-vip-noprice.js # như wink-vip.js + làm rỗng products/product_list/popup giá
 scripts/wink-probe.js    # script chẩn đoán
 WinkVIP-yqc.module       # module gốc lấy từ yfamilys.com/module/wink.module (whatshub cũ)
 WinkVIP-yqc-2036.module  # bản sao dữ liệu yqc/Hausd0rff, đổi hạn thành 2036
@@ -80,6 +104,23 @@ scripts/wink-yqc-2036.js # dữ liệu gốc yqc/Hausd0rff, invalid_time = 20827
 3. **Module inline `data:text/javascript;base64,...`**: nhiều bản Shadowrocket không chạy `script-path` dạng `data:`. Bản chính dùng URL raw GitHub. Nếu nghi ngờ, thử `WinkVIP-probe.module`: mở Wink → vào trang VIP, nếu không có thông báo nào thì module/MITM chưa bắt được request.
 
 Sau khi cài: xoá module Wink cũ → thêm `WinkVIP.module` → bật HTTPS Decryption + tạo/cài/tin cậy CA trên **config đang dùng** (module không tự sinh CA; `WinkVIP-2036.conf` cũng không chứa CA) → **tắt hẳn Wink rồi mở lại** → vào 我的 → 会员中心. Nếu vẫn hiện gói trả phí, bật thêm `WinkVIP-probe.module` (tắt module kia đi) để xem có thông báo `vip_info.json` không.
+
+## Ẩn phần giá / bảng gói (WinkVIP-NoPrice.module, v3.1)
+
+Module v3.0 chỉ sửa `vip_info` nên app vẫn có thể vẽ trang gói/giá từ các API sản phẩm của Meitu MTSub (những URL này không chứa chữ `vip` nên pattern cũ không bắt). Bản NoPrice bắt toàn bộ `api-sub.meitu.com` + `api-sub-backup.meitu.com` rồi:
+
+- `/v2/entrance/products_group.json`: `product_list: []`, `retain_popup: []`, `red_envelope_promotion: null`
+- `/v2/entrance/products_by_biz_code.json`, `/v2/product/list.json`, `/v2/product/list_by_ids.json`, `/v2/product/list_by_third_ids.json`, `/v2/entrance/products.json`, `/v2/entrance/new/entrance_by_biz_code.json`, `/v2/entrance/products_by_function.json`, `/v1/meidou/entrance/products_by_biz_code.json`: `data: []`, `products: []`
+- `/v2/entrance/pop_ups.json`: `pop_ups_item: null`, rỗng `products_info.product_list`
+- Giữ nguyên envelope `code` / `message` và các field khác; `vip_info` vẫn được mở VIP 2036 như v3.0; URL khác pass-through.
+
+Cách dùng:
+
+1. **Tắt/xoá `WinkVIP.module`** (và module Wink nguồn khác) — chỉ bật `WinkVIP-NoPrice.module`.
+2. Bật HTTPS Decryption + CA đã cài & tin cậy trên config đang dùng; bật VPN.
+3. **Tắt hẳn Wink** rồi mở lại → vào trang VIP. Bảng giá phải trống/không còn gói để chọn.
+
+Nếu vẫn còn giá: (1) app cache danh sách gói — thử đăng xuất/đăng nhập lại hoặc xoá app cài lại; (2) chụp màn hình phần giá + bật probe (`WinkVIP-probe.module`) rồi gửi URL/body lúc mở trang đó để bổ sung đúng endpoint; (3) nếu giá do StoreKit/native hard-code (không lấy từ API), script response không xoá được UI đó — chỉ có thể chặn ở tầng giao diện (tweak/jailbreak), không làm được bằng module Shadowrocket.
 
 ## Module gốc từ danh sách whatshub (SoundCloud)
 
