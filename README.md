@@ -6,9 +6,61 @@ Bản cập nhật theo **method 2026**, dùng cho các phiên bản app mới. 
 
 ## Module
 
-### ✅ Khuyến nghị mới nhất: Wink VIP Full 2036 — v5.0, cập nhật 2026-12-23
+### ✅ Khuyến nghị mới nhất: Wink VIP Full 2036 — v5.1, cập nhật 2026-12-23
 
-Bản **Full** xử lý cả 3 host `api-sub.meitu.com`, `api-sub-backup.meitu.com`, `vesdk.meitu.com`: VIP 2036 cho trang cá nhân + quyền dùng UHD/AI/MeiDou (`/subscribe/*`) + quota AI/function + số dư MeiDou/ví ảo. Bản này **không** làm rỗng danh sách gói (để tránh app mất dữ liệu gói rồi hiện sai trạng thái VIP).
+Bản **v5.1** sửa lỗi của v5.0: **không đụng bất kỳ response nào ngoài `/subscribe/*` trên `vesdk.meitu.com`** (đặc biệt `/meitu_ai/*`, `/common/*`, `/promotion/*` được pass-through tuyệt đối) để trả lại ép quota AI / tính năng AI như bản v4.0; đồng thời nếu `/subscribe/*` (query/consume/func_limit) trả body rỗng/HTML/lỗi parse thì script vẫn dựng response thành công.
+
+**Vẫn giữ nguyên phần đã chạy tốt ở v5.0:** hiển thị VIP 2036 trên trang cá nhân, ẩn icon kim cương, bật tab Chất lượng UHD / AI phục hồi, xử lý `/subscribe/*` trên `vesdk.meitu.com` (query/consume/free count), quota AI/function trên `api-sub.meitu.com`, số dư MeiDou/ví ảo, **không** ẩn danh sách gói.
+
+**Cài module v5.1 (file mới, không dính cache):**
+
+```
+https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/WinkVIP-Full-v5.1.module
+```
+
+Link cài trực tiếp:
+
+```
+shadowrocket://install?module=https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/WinkVIP-Full-v5.1.module
+```
+
+**Bản inline v5.1 (script nhúng sẵn):**
+
+```
+https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/WinkVIP-Full-v5.1-inline.module
+```
+
+**Conf riêng v5.1:**
+
+```
+https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/WinkVIP-Full-v5.1.conf
+https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/WinkVIP-Full-v5.1-inline.conf
+```
+
+**Mirror jsDelivr v5.1:**
+
+```
+https://cdn.jsdelivr.net/gh/tdzinz/Meitu-Wink-Shadowrocket@main/WinkVIP-Full-v5.1.module
+https://cdn.jsdelivr.net/gh/tdzinz/Meitu-Wink-Shadowrocket@main/WinkVIP-Full-v5.1-inline.module
+```
+
+**Cách dùng v5.1:** tắt/xoá **tất cả** module Wink khác (kể cả `WinkVIP-Full` v5.0, các bản test `.sgmodule`), chỉ giữ `WinkVIP-Full-v5.1`; bật HTTPS Decryption + CA tin cậy; Global Routing = Config; tắt hẳn Wink rồi mở lại. Thử lại tính năng AI (3D Photo, làm nét, xoá vật...) trước, sau đó mở Chất lượng UHD / AI phục hồi và bấm **Bắt đầu / Bật Cường độ**.
+
+**Nếu bấm Bắt đầu / Bật Cường độ vẫn không chạy — dùng probe v5.1 để lấy đúng request/response:**
+
+```
+https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/WinkVIP-Full-probe.module
+```
+
+Cách làm: tắt/xoá module Full v5.1 → thêm module Probe ở trên → tắt hẳn Wink rồi mở lại → vào Chất lượng UHD / AI phục hồi, bấm **Bắt đầu / Bật Cường độ** → mở Trung tâm Thông báo, chụp các thông báo có tiêu đề **WinkProbe REQ / WinkProbe RES** (ưu tiên các dòng có `/subscribe/`, `/meitu_ai/`, `/function/`, `/task`) rồi gửi lại. Probe **không sửa dữ liệu**; dùng xong nhớ tắt/xoá ngay vì body có thể chứa token/account id.
+
+> **Lưu ý:** `/meitu_ai/*` trên `vesdk.meitu.com` giờ chỉ được đi thẳng, không bị script sửa — đây chính là phần dễ làm mất tính năng AI ở v5.0. Nếu sau v5.1 tính năng AI đã trở lại nhưng nút Bắt đầu / Bật Cường độ vẫn không chạy, nguyên nhân còn lại nhiều khả năng nằm ở bước cloud task/server sau `/subscribe/*`; probe ở trên sẽ chỉ ra chính xác URL và body để xử lý tiếp.
+
+---
+
+### Bản cũ: Wink VIP Full 2036 — v5.0, cập nhật 2026-12-23
+
+Bản **Full v5.0** xử lý cả 3 host `api-sub.meitu.com`, `api-sub-backup.meitu.com`, `vesdk.meitu.com`: VIP 2036 cho trang cá nhân + quyền dùng UHD/AI/MeiDou (`/subscribe/*`) + quota AI/function + số dư MeiDou/ví ảo. Bản này **không** làm rỗng danh sách gói (để tránh app mất dữ liệu gói rồi hiện sai trạng thái VIP). **Lưu ý:** v5.0 có lỗi sửa nhầm response `/meitu_ai/*` trên `vesdk.meitu.com` làm mất tính năng AI — hãy dùng v5.1 ở trên.
 
 **Cài module Full (khuyên dùng):**
 

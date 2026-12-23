@@ -1,0 +1,12 @@
+#!name=Wink Full Probe v5.1
+#!desc=Chan doan: bao URL + body request/response cua api-sub/vesdk khi mo UHD/AI va bam Bat dau. Khong sua du lieu. Dung xong tat/xoa ngay.
+#!author=tdzinz
+#!version=5.1
+#!date=2026-12-23
+
+[Script]
+Wink Probe Req = type=http-request, pattern=^https?:\/\/(api-sub|api-sub-backup|vesdk)\.meitu\.com\/, requires-body=true, max-size=-1, timeout=60, script-path=https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/scripts/wink-probe-full.js?v=5.1
+Wink Probe Res = type=http-response, pattern=^https?:\/\/(api-sub|api-sub-backup|vesdk)\.meitu\.com\/, requires-body=true, max-size=-1, timeout=60, script-path=https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/scripts/wink-probe-full.js?v=5.1
+
+[MITM]
+hostname = %APPEND% api-sub.meitu.com, api-sub-backup.meitu.com, vesdk.meitu.com
