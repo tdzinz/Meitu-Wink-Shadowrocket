@@ -6,6 +6,52 @@ Bản cập nhật theo **method 2026**, dùng cho các phiên bản app mới. 
 
 ## Module
 
+### ⭐⭐ Wink VIP AI2 2036 — v6.1 Rollback (raw GitHub + inline, KHÔNG dùng jsDelivr cho script)
+
+Bản v6.0 dùng `script-path` trên jsDelivr; Safari mở được link jsDelivr **không có nghĩa Shadowrocket tải được script từ jsDelivr** — nếu script không tải được thì module coi như trống: mất VIP, hiện quảng cáo, tính năng báo lỗi. Bản v6.1 vẫn là **nguyên văn AI2 v4.0**, nhưng:
+
+- Bản remote: `script-path` quay lại **raw.githubusercontent.com** với tên file mới `scripts/wink-vip-ai2-v61.js?v=6.1`.
+- Bản inline: script nhúng base64 ~16 KB ngay trong module, **không cần tải script ngoài** — giống bản inline 4.0 đã chạy được.
+
+**Ưu tiên bản INLINE (tải file module raw, script nằm sẵn bên trong):**
+
+```
+https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/WinkVIP-AI2-v6.1-inline.module
+```
+
+Cài trực tiếp bản inline:
+
+```
+shadowrocket://install?module=https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/WinkVIP-AI2-v6.1-inline.module
+```
+
+**Bản remote (script tải từ raw GitHub):**
+
+```
+https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/WinkVIP-AI2-v6.1.module
+```
+
+```
+shadowrocket://install?module=https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/WinkVIP-AI2-v6.1.module
+```
+
+Conf riêng:
+
+```
+https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/WinkVIP-AI2-v6.1.conf
+https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/WinkVIP-AI2-v6.1-inline.conf
+```
+
+Kiểm tra script remote trong Safari (phải hiện code JavaScript):
+
+```
+https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/scripts/wink-vip-ai2-v61.js?v=6.1
+```
+
+**Bắt buộc trước khi test:** xoá/tắt **tất cả** module Wink khác; MITM hostname chỉ còn `api-sub.meitu.com, api-sub-backup.meitu.com` (không `vesdk.meitu.com`); bật HTTPS Decryption + CA tin cậy; tắt hẳn VPN Shadowrocket rồi bật lại; tắt hẳn Wink rồi mở lại. Nếu bản inline v6.1 vẫn không hiện VIP, hãy chụp màn hình **danh sách module đang bật** và **mục MITM/HTTPS Decryption** trong Shadowrocket — lúc đó lỗi nằm ở cấu hình/module chưa chạy chứ không phải script.
+
+---
+
 ### ⭐ Wink VIP AI2 2036 — v6.0 Rollback: quay lại ĐÚNG bản AI2 v4.0 đã được xác nhận chạy được
 
 Bản duy nhất từng được xác nhận **VIP 2036 + mất icon kim cương + dùng được tính năng** là **AI2 v4.0** (commit `ecc7cd1`). Các bản sau (Full v5.x, AI3D v5.x) đã thay đổi quá nhiều thứ: thêm `membership_candidates`, ép `code = 0`, thêm `info_by_entrance`, thêm MITM `vesdk.meitu.com` và patch `/subscribe/*` — đó là lúc icon kim cương quay lại, popup quảng cáo xuất hiện và Cơ thể 3D báo “người dùng đang cao”.
