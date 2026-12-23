@@ -1,0 +1,11 @@
+#!name=Wink VIP AI 2036
+#!desc=Mở khoá VIP Wink (hạn 2036) + ẩn danh sách gói/giá + ép quota AI (function check/consume result=true, tăng remain/giảm used). Cần HTTPS Decryption + tin cậy CA. Tắt WinkVIP.module khi dùng bản này.
+#!author=tdzinz
+#!version=3.2
+#!date=2026-12-23
+
+[Script]
+Wink VIP AI = type=http-response, pattern=^https?:\/\/(api-sub|api-sub-backup)\.meitu\.com\/, requires-body=true, max-size=-1, timeout=60, script-path=https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/scripts/wink-vip-ai.js?v=3.2-ai
+
+[MITM]
+hostname = %APPEND% api-sub.meitu.com, api-sub-backup.meitu.com

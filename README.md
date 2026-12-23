@@ -60,6 +60,17 @@ https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main
 
 > Bản inline chỉ cần tải 1 lần file conf/module (lúc thêm vào Shadowrocket); sau đó script nằm sẵn trong file, không phụ thuộc GitHub raw lúc chạy. Nếu Shadowrocket bản quá cũ không nhận `script-path="data:..."` thì quay lại bản remote.
 
+**Wink (VIP + Ẩn giá + Ép quota AI)** — v3.2, cập nhật 2026-12-23 (dùng khi tính năng AI/3D Photo báo "đang nhiều người dùng, thử lại sau")
+
+```
+https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/WinkVIP-AI-inline.conf
+https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/WinkVIP-AI-inline.module
+```
+
+Bản remote (script tải từ GitHub): `.../WinkVIP-AI.conf`, `.../WinkVIP-AI.module`.
+
+> Bản AI đã gồm VIP 2036 + ẩn giá + ép quota AI. **Chỉ bật 1 bản** (AI hoặc NoPrice hoặc WinkVIP), tắt/xoá các bản còn lại và xoá app cài lại nếu dính cache. Cách hoạt động: app gọi `/v2/function/user/check.json` + `/v2/function/user/consume.json` để xin lượt dùng AI; script ép `data.result = true` (kể cả khi server trả code lỗi) và đẩy các field quota (`remain_*`, `free_*` lên 9999; `used_*` về 0). Nếu server vẫn tự kiểm tra quota/VIP khi tạo cloud task (3D Photo, làm nét, xoá vật...) thì tác vụ thật vẫn có thể bị từ chối — khi đó cần probe log lúc bấm tính năng để xem endpoint/host nào trả lỗi.
+
 > Bản NoPrice đã gồm cả phần mở VIP 2036. Khi dùng nó, **tắt/xoá `WinkVIP.module`** (và module Wink của nguồn khác) để tránh 2 script cùng chạy. Cách dùng y như trên: thêm module → bật HTTPS Decryption + CA tin cậy trên config đang dùng → **tắt hẳn Wink rồi mở lại**.
 
 ## Thay đổi so với bản cũ
@@ -97,6 +108,9 @@ WinkVIP-NoPrice.module   # v3.1: mở VIP 2036 + ẩn danh sách gói/giá, patt
 WinkVIP-NoPrice.conf     # file conf riêng cho bản NoPrice (thay config đang dùng, [MITM] enable = true)
 WinkVIP-NoPrice-inline.conf   # NoPrice conf nhúng base64, không cần tải script từ GitHub
 WinkVIP-NoPrice-inline.module # NoPrice module nhúng base64, không cần tải script từ GitHub
+WinkVIP-AI.conf / .module  # v3.2: VIP + ẩn giá + ép quota AI (function check/consume)
+WinkVIP-AI-inline.*        # v3.2 bản nhúng base64, không cần tải script từ GitHub
+scripts/wink-vip-ai.js     # như noprice + ép quota AI / function strategy free
 WinkVIP-inline.module    # cùng script nhưng nhúng base64 (dự phòng)
 WinkVIP-probe.module     # chẩn đoán: báo URL + body api-sub, không sửa gì
 WinkVIP-2036.conf        # file conf riêng (thay config đang dùng, có [MITM] enable = true)
