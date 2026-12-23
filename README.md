@@ -6,6 +6,59 @@ Bản cập nhật theo **method 2026**, dùng cho các phiên bản app mới. 
 
 ## Module
 
+### ⭐⭐⭐⭐ Wink VIP AI2 2036 — v6.3 NoPopup (chặn thêm `popup_config` + `repeat_purchase_popup`)
+
+v6.2 chỉ chặn `conversion_popup_products` + `pop_ups`, nhưng APK 3.25.0 còn 2 endpoint popup khác trên `api-sub`:
+
+- `/v2/entrance/popup_config.json`
+- `/v2/user/repeat_purchase_popup.json`
+
+Bản **v6.3** giữ nguyên AI2 v4.0 (VIP 2036 + giữ gói + quota check/consume `result = true`, chỉ `api-sub`, không `vesdk`) và chặn cả 4 endpoint popup:
+
+- `/subscribe/conversion_popup_products.json` → `code = 0`, `data = null`
+- `/v2/entrance/popup_config.json` → `code = 0`, `data = null`
+- `/v2/user/repeat_purchase_popup.json` → `code = 0`, `data = null`
+- `/v2/entrance/pop_ups.json` → `pop_ups_item = null`, rỗng `pop_ups_list` / `products` / `product_list`
+
+Sản phẩm/gói (`products*`, `product_info.json`) vẫn đi thẳng, không bị ảnh hưởng.
+
+**Bản inline v6.3 (khuyên dùng, script nhúng sẵn):**
+
+```
+https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/WinkVIP-AI2-v6.3-inline.module
+```
+
+Cài trực tiếp:
+
+```
+shadowrocket://install?module=https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/WinkVIP-AI2-v6.3-inline.module
+```
+
+Bản remote (raw script):
+
+```
+https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/WinkVIP-AI2-v6.3.module
+```
+
+Conf riêng:
+
+```
+https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/WinkVIP-AI2-v6.3.conf
+https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/WinkVIP-AI2-v6.3-inline.conf
+```
+
+Script remote để test Safari:
+
+```
+https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/scripts/wink-vip-ai2-v63.js?v=6.3
+```
+
+**Cách test:** xoá/tắt **tất cả** module Wink khác (kể cả v6.2) → chỉ giữ `WinkVIP-AI2-v6.3-inline` → MITM chỉ còn `api-sub.meitu.com, api-sub-backup.meitu.com` (không `vesdk`) → HTTPS Decryption + CA tin cậy → tắt hẳn VPN Shadowrocket rồi bật lại → tắt hẳn Wink rồi mở lại. Nếu popup cũ còn do cache ảnh trong app, xoá app/cài lại hoặc đăng xuất/đăng nhập để làm mới cache.
+
+> Nếu v6.3 vẫn còn popup, gần như chắc chắn popup lấy từ host khác `api-sub` (ví dụ `captain.meitu.com`, `api.meitu.com`, `vesdk.meitu.com`) — khi đó cần log URL thật từ Debug v5.6 hoặc gửi ảnh thông báo **WinkTrace** để chặn đúng host/endpoint.
+
+---
+
 ### ⭐⭐⭐ Wink VIP AI2 2036 — v6.2 NoPopup (AI2 v4.0 + chặn popup conversion/pop_ups trên api-sub)
 
 Bản v6.1 đã giúp mất icon kim cương (VIP có tác dụng), nhưng bấm vào tính năng vẫn hiện popup “Nâng vòng một / Tạo ngay” và bấm vào thì bắt mua. Trong APK 3.25.0, popup này được lấy từ API `GET /subscribe/conversion_popup_products.json` (interface `ModularVipApi.a`, trả `Bean<a16>`; caller `VideoEditJobConversionHelper`) — trên cùng host `api-sub`. Ngoài ra còn `/v2/entrance/pop_ups.json` (popup bán gói).
