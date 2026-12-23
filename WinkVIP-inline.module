@@ -1,8 +1,3 @@
-# =========================================================
-# Wink VIP cho Shadowrocket - v3.0 (bản nhúng base64, không cần mạng tới GitHub)
-# Chỉ dùng khi bản WinkVIP.module (remote) không tải được script.
-# Một số bản Shadowrocket không nhận script-path dạng data: -> khi đó dùng bản remote.
-# =========================================================
 #!name=Wink VIP 2036 (inline)
 #!desc=Mở khoá VIP Wink trên máy (hạn 2036). Bản nhúng base64 dự phòng. Cần HTTPS Decryption + tin cậy CA, rồi tắt hẳn Wink và mở lại.
 #!author=tdzinz

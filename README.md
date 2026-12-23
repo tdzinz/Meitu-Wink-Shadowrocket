@@ -2,6 +2,8 @@
 
 Bản cập nhật theo **method 2026**, dùng cho các phiên bản app mới. Toàn bộ script nằm trong repo này.
 
+> Tất cả file `.module` / `.conf` trong repo đã bỏ comment ở đầu file: **dòng đầu tiên luôn là `#!name=...`**. Khi cài từ URL, Shadowrocket tự thêm dòng `#!url=...` phía trên trong trình sửa module; đó là metadata của app, không nằm trong nội dung file.
+
 ## Module
 
 **Meitu (VIP/SVIP)** — v2.8, cập nhật 2026-12-19

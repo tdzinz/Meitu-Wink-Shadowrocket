@@ -1,11 +1,3 @@
-# =========================================================
-# Wink VIP cho Shadowrocket - v3.0 (2026-12-22)
-# Script: https://raw.githubusercontent.com/tdzinz/Meitu-Wink-Shadowrocket/refs/heads/main/scripts/wink-vip.js?v=3.0-2036
-# Cách làm: giữ schema VipInfoData thật, ghi đè field VIP đúng kiểu số/boolean,
-#           hạn 2036-01-01 (2082758400000 ms). Chỉ MITM api-sub.meitu.com.
-# Cần: HTTPS Decryption bật + đã tin cậy CA, Global Routing = Config.
-# Sau khi bật module: tắt hẳn Wink (vuốt lên) rồi mở lại.
-# =========================================================
 #!name=Wink VIP 2036
 #!desc=Mở khoá VIP Wink trên máy (hạn 2036). Chỉ giải mã api-sub.meitu.com. Cần HTTPS Decryption + tin cậy CA, rồi tắt hẳn Wink và mở lại.
 #!author=tdzinz

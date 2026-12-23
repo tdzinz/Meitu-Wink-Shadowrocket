@@ -1,8 +1,3 @@
-# =========================================
-# Meitu VIP/SVIP v2.4 - ban chan doan (khong co fix Export)
-# Dung de kiem tra loi ket noi khi bam tinh nang VIP.
-# Neu ban nay VAN loi -> khong phai do thay doi v2.6/v2.8.
-# =========================================
 #!name=Meitu VIP v2.4 (test)
 #!desc=Ban v2.4 goc da tung chay on dinh tren iOS. Dung de kiem tra loi ket noi.
 #!author=tdzinz

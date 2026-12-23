@@ -1,9 +1,3 @@
-# =========================================================
-# Wink VIP - bản chẩn đoán (probe)
-# Không sửa response. Mỗi response của api-sub.meitu.com sẽ nổ 1 thông báo
-# kèm URL + đoạn đầu body, để biết module có bắt được vip_info hay không.
-# Dùng xong thì tắt/xoá module này.
-# =========================================================
 #!name=Wink VIP Probe Inline
 #!desc=Chẩn đoán: báo URL + body của api-sub.meitu.com để kiểm tra module có bắt được VIP hay không. Không sửa dữ liệu.
 #!author=tdzinz
